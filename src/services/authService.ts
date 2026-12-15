@@ -63,6 +63,25 @@ const mapFirebaseUser = async (firebaseUser: FirebaseUser): Promise<User | null>
   return null;
 };
 
+const EXPECTED_AUTH_ERROR_CODES = new Set([
+  'auth/invalid-credential',
+  'auth/user-not-found',
+  'auth/wrong-password',
+  'auth/invalid-email',
+  'auth/user-disabled',
+  'auth/too-many-requests',
+]);
+
+function isExpectedAuthError(error: unknown): boolean {
+  if (error instanceof Error && error.message.startsWith('DEVICE_RESTRICTED:')) {
+    return true;
+  }
+  if (error && typeof error === 'object' && 'code' in error) {
+    return EXPECTED_AUTH_ERROR_CODES.has(String((error as { code: unknown }).code));
+  }
+  return false;
+}
+
 // Sign in with email and password
 export const signInWithEmail = async (email: string, password: string): Promise<User | null> => {
   try {
@@ -93,7 +112,9 @@ export const signInWithEmail = async (email: string, password: string): Promise<
 
     return user;
   } catch (error) {
-    console.error('Login error:', error);
+    if (!isExpectedAuthError(error)) {
+      console.error('Login error:', error);
+    }
     throw error;
   }
 };
@@ -151,7 +172,9 @@ export const signInWithDeviceValidation = async (
       },
     };
   } catch (error) {
-    console.error('Enhanced login error:', error);
+    if (!isExpectedAuthError(error)) {
+      console.error('Enhanced login error:', error);
+    }
     throw error;
   }
 };
