@@ -392,19 +392,25 @@ export const logUserLogin = async (
 export const getUserLoginLogs = async (userId: string): Promise<LoginLog[]> => {
   try {
     const logsRef = collection(db, 'login_logs');
-    const q = query(logsRef, where('userId', '==', userId), orderBy('timestamp', 'desc'));
+    const q = query(logsRef, where('userId', '==', userId));
     const querySnapshot = await getDocs(q);
 
-    return querySnapshot.docs.map((doc) => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        userId: data.userId,
-        ipAddress: data.ipAddress,
-        deviceInfo: data.deviceInfo,
-        timestamp: data.timestamp.toDate(),
-      };
-    });
+    return querySnapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        const ts =
+          data.timestamp instanceof Date
+            ? data.timestamp
+            : (data.timestamp?.toDate?.() ?? new Date(0));
+        return {
+          id: doc.id,
+          userId: data.userId,
+          ipAddress: data.ipAddress,
+          deviceInfo: data.deviceInfo,
+          timestamp: ts,
+        };
+      })
+      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
   } catch (error) {
     console.error('Error getting user login logs:', error);
     throw error;
