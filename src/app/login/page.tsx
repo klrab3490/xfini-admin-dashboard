@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
-import { signInWithEmail, isAdmin } from '@/services/authService';
+import { signInWithEmail, isAdmin as checkIsAdmin, logOut } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
 import { initializeMessaging, cleanupAllTokensExceptCurrent } from '@/services/fcmService';
 import { logUserLogin } from '@/services/userService';
@@ -20,7 +20,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { setUserAfterLogin } = useAuth();
+  const { currentUser, isAdmin, loading: authLoading, setUserAfterLogin } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && currentUser && isAdmin) {
+      router.replace('/dashboard');
+    }
+  }, [authLoading, currentUser, isAdmin, router]);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +42,7 @@ export default function LoginPage() {
 
       const user = await signInWithEmail(email, password);
 
-      if (user && (await isAdmin(user.uid))) {
+      if (user && (await checkIsAdmin(user.uid))) {
         setUserAfterLogin(user);
 
         try {
@@ -59,6 +65,7 @@ export default function LoginPage() {
 
         router.replace('/dashboard');
       } else {
+        await logOut();
         setError('Access denied. Only admin users can access this application.');
       }
     } catch (err: unknown) {
@@ -93,6 +100,14 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (authLoading || (currentUser && isAdmin)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">

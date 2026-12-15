@@ -37,7 +37,7 @@ export interface User {
 }
 
 // Convert Firebase User to our User model
-const mapFirebaseUser = async (firebaseUser: FirebaseUser): Promise<User | null> => {
+export const mapFirebaseUser = async (firebaseUser: FirebaseUser): Promise<User | null> => {
   if (!firebaseUser) return null;
 
   // Get user data from Firestore

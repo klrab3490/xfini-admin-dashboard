@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import type { ReactNode } from 'react';
 import { onIdTokenChanged } from 'firebase/auth';
 import { auth } from '@/firebase/config';
-import { logOut, emergencyLogOut } from '@/services/authService';
+import { logOut, emergencyLogOut, mapFirebaseUser } from '@/services/authService';
 import { emergencyMarkTokensInactive } from '@/services/fcmService';
 import type { User } from '@/services/authService';
 
@@ -35,7 +35,7 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [assignedCourseIds, setAssignedCourseIds] = useState<string[]>([]);
   const [customClaims, setCustomClaims] = useState<Record<string, unknown> | null>(null);
@@ -44,34 +44,58 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setCurrentUser(user);
     setIsAdmin(user.role === 'admin');
     setAssignedCourseIds(user.assignedCourseIds || []);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+
     const unsubscribeToken = onIdTokenChanged(auth, async (firebaseUser) => {
-      if (firebaseUser && currentUser) {
-        try {
-          const tokenResult = await firebaseUser.getIdTokenResult();
-          setCustomClaims(tokenResult.claims as Record<string, unknown>);
+      try {
+        if (firebaseUser) {
+          const [tokenResult, mappedUser] = await Promise.all([
+            firebaseUser.getIdTokenResult(),
+            mapFirebaseUser(firebaseUser),
+          ]);
 
-          if (tokenResult.claims.role === 'admin') {
-            setIsAdmin(true);
-          }
+          if (!isMounted) return;
 
-          if (tokenResult.claims.assignedCourseIds) {
-            setAssignedCourseIds(tokenResult.claims.assignedCourseIds as string[]);
+          const claims = tokenResult.claims as Record<string, unknown>;
+          setCustomClaims(claims);
+
+          if (mappedUser) {
+            setCurrentUser(mappedUser);
+            setIsAdmin(mappedUser.role === 'admin' || claims.role === 'admin');
+            setAssignedCourseIds(
+              (claims.assignedCourseIds as string[] | undefined) ??
+                mappedUser.assignedCourseIds ??
+                []
+            );
+          } else {
+            setCurrentUser(null);
+            setIsAdmin(false);
+            setAssignedCourseIds([]);
           }
-        } catch (error) {
-          console.error('Error getting token claims:', error);
+        } else if (isMounted) {
+          setCurrentUser(null);
+          setIsAdmin(false);
+          setAssignedCourseIds([]);
+          setCustomClaims(null);
         }
-      } else if (!firebaseUser) {
-        setCustomClaims(null);
+      } catch (error) {
+        console.error('Error syncing auth session:', error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     });
 
     return () => {
+      isMounted = false;
       unsubscribeToken();
     };
-  }, [currentUser]);
+  }, []);
 
   const emergencyLogout = useCallback(async () => {
     try {
