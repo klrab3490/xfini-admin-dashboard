@@ -4,6 +4,8 @@ import React, { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
+import { NotificationHandler } from '@/components/NotificationHandler';
+import { SubscriptionService } from '@/components/SubscriptionService';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,6 +17,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       }
     >
       <ProtectedRoute>
+        <NotificationHandler />
+        <SubscriptionService />
         <AppShell>{children}</AppShell>
       </ProtectedRoute>
     </Suspense>

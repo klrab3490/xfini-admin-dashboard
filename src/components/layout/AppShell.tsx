@@ -44,8 +44,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { SubscriptionNotificationCenter } from '@/components/SubscriptionNotificationCenter';
 
 interface NavItem {
   title: string;
@@ -204,14 +204,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              nativeButton={false}
-              render={<Link href="/notifications" aria-label="Notifications" />}
-            >
-              <Bell className="h-4 w-4" />
-            </Button>
+            <SubscriptionNotificationCenter />
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
