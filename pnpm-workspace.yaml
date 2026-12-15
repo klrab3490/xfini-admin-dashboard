@@ -1,0 +1,11 @@
+allowBuilds:
+  '@firebase/util': true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - '@firebase/auth-compat@0.6.18'
+  - '@firebase/auth@1.13.13'
+  - '@firebase/database-compat@2.1.10'
+  - '@firebase/database@1.1.8'
+  - firebase@13.5.1
+  - lucide-react@1.92.0
+  - tw-animate-css@1.5.0
