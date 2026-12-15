@@ -3,11 +3,9 @@ import {
   doc,
   getDoc,
   getDocs,
-  deleteDoc,
   query,
   orderBy,
   limit as firestoreLimit,
-  Timestamp,
   where
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';

@@ -107,7 +107,7 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadDashboard();
+    void Promise.resolve().then(() => loadDashboard());
   }, [loadDashboard]);
 
   return (

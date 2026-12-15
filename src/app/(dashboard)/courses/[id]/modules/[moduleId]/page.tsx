@@ -95,7 +95,7 @@ export default function ModuleDetailPage() {
   }, [moduleId]);
 
   useEffect(() => {
-    loadModule();
+    void Promise.resolve().then(() => loadModule());
   }, [loadModule]);
 
   const handleAddNote = async (e: React.FormEvent) => {

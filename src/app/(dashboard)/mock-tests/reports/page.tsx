@@ -30,7 +30,7 @@ export default function QuestionReportsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   return (

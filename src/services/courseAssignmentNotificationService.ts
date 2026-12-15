@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase/config';
-import { doc, collection, getDocs, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, getDocs, query, where, orderBy, limit } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { 
   parseNotificationError, 
@@ -246,7 +246,7 @@ export const sendConsolidatedCourseAssignmentNotifications = async (
 ): Promise<CourseAssignmentNotificationResponse> => {
   const maxRetries = 3;
   let attemptCount = 0;
-  let lastError: any = null;
+  let lastError: NotificationError | null = null;
 
   // Validate input
   try {
@@ -305,6 +305,6 @@ export const sendConsolidatedCourseAssignmentNotifications = async (
   }
 
   // All retries failed
-  const errorMessage = `Failed to send consolidated course assignment notifications after ${maxRetries} attempts. ${getUserFriendlyErrorMessage(lastError)}`;
+  const errorMessage = `Failed to send consolidated course assignment notifications after ${maxRetries} attempts. ${lastError ? getUserFriendlyErrorMessage(lastError) : 'Unknown error'}`;
   throw new Error(errorMessage);
 };

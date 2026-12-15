@@ -40,7 +40,7 @@ export default function QuestionBankPage() {
   }, []);
 
   useEffect(() => {
-    loadQuestions();
+    void Promise.resolve().then(() => loadQuestions());
   }, [loadQuestions]);
 
   const filtered = questions.filter((q) => {

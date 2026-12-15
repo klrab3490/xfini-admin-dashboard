@@ -3,18 +3,18 @@
 export interface NotificationError {
   code: string;
   message: string;
-  details?: any;
+  details?: unknown;
   timestamp: Date;
   retryable: boolean;
 }
 
 export class NotificationSystemError extends Error {
   public code: string;
-  public details?: any;
+  public details?: unknown;
   public retryable: boolean;
   public timestamp: Date;
 
-  constructor(code: string, message: string, details?: any, retryable = false) {
+  constructor(code: string, message: string, details?: unknown, retryable = false) {
     super(message);
     this.name = 'NotificationSystemError';
     this.code = code;
@@ -92,7 +92,7 @@ const FIREBASE_ERROR_MAP: Record<string, { code: string; retryable: boolean }> =
 };
 
 // Parse and standardize errors from different sources
-export const parseNotificationError = (error: any): NotificationError => {
+export const parseNotificationError = (error: unknown): NotificationError => {
   const timestamp = new Date();
   
   // Handle our custom NotificationSystemError
@@ -105,15 +105,17 @@ export const parseNotificationError = (error: any): NotificationError => {
       retryable: error.retryable
     };
   }
+
+  const err = error as { code?: string; message?: string; name?: string; details?: Record<string, unknown> } | null | undefined;
   
   // Handle Firebase errors
-  if (error?.code && typeof error.code === 'string') {
-    const firebaseMapping = FIREBASE_ERROR_MAP[error.code];
+  if (err?.code && typeof err.code === 'string') {
+    const firebaseMapping = FIREBASE_ERROR_MAP[err.code];
     if (firebaseMapping) {
       return {
         code: firebaseMapping.code,
-        message: error.message || `Firebase error: ${error.code}`,
-        details: { originalCode: error.code, ...error.details },
+        message: err.message || `Firebase error: ${err.code}`,
+        details: { originalCode: err.code, ...err.details },
         timestamp,
         retryable: firebaseMapping.retryable
       };
@@ -121,22 +123,22 @@ export const parseNotificationError = (error: any): NotificationError => {
   }
   
   // Handle network errors
-  if (error?.name === 'NetworkError' || error?.message?.includes('network')) {
+  if (err?.name === 'NetworkError' || err?.message?.includes('network')) {
     return {
       code: NOTIFICATION_ERROR_CODES.NETWORK_ERROR,
       message: 'Network error occurred while sending notification',
-      details: { originalError: error.message },
+      details: { originalError: err.message },
       timestamp,
       retryable: true
     };
   }
   
   // Handle timeout errors
-  if (error?.name === 'TimeoutError' || error?.message?.includes('timeout')) {
+  if (err?.name === 'TimeoutError' || err?.message?.includes('timeout')) {
     return {
       code: NOTIFICATION_ERROR_CODES.FUNCTION_TIMEOUT,
       message: 'Notification request timed out',
-      details: { originalError: error.message },
+      details: { originalError: err.message },
       timestamp,
       retryable: true
     };
@@ -145,11 +147,11 @@ export const parseNotificationError = (error: any): NotificationError => {
   // Default to unknown error
   return {
     code: NOTIFICATION_ERROR_CODES.UNKNOWN_ERROR,
-    message: error?.message || 'An unknown error occurred',
+    message: err?.message || 'An unknown error occurred',
     details: { 
       originalError: error,
       errorType: typeof error,
-      errorName: error?.name
+      errorName: err?.name
     },
     timestamp,
     retryable: false
@@ -207,7 +209,7 @@ export const getUserFriendlyErrorMessage = (error: NotificationError): string =>
 };
 
 // Log errors with appropriate level based on severity
-export const logNotificationError = (error: NotificationError, context?: any) => {
+export const logNotificationError = (error: NotificationError, context?: unknown) => {
   const logData = {
     code: error.code,
     message: error.message,

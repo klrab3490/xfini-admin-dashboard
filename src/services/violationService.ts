@@ -4,14 +4,12 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
-  getDoc,
   getDocs,
   query,
   where,
   orderBy,
   Timestamp,
   serverTimestamp,
-  writeBatch,
   deleteField,
   onSnapshot,
   QuerySnapshot,
@@ -168,7 +166,7 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
             ? Timestamp.fromDate(now) 
             : existingViolation.violations.blockedAt
         },
-        updatedAt: serverTimestamp() as any
+        updatedAt: serverTimestamp() as unknown as Timestamp
       };
 
       console.log('🔄 Updating violation record:', { newCount, needsFirstWarning, userId });
@@ -188,8 +186,8 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
           ...(isSecondViolation && { blockedAt: Timestamp.fromDate(now) }),
           resetHistory: []
         },
-        createdAt: serverTimestamp() as any,
-        updatedAt: serverTimestamp() as any
+        createdAt: serverTimestamp() as unknown as Timestamp,
+        updatedAt: serverTimestamp() as unknown as Timestamp
       };
 
       await addDoc(collection(db, VIOLATIONS_COLLECTION), violationData);
@@ -226,7 +224,7 @@ export const resetUserViolations = async (
       ...(resetRequest.notes && { notes: resetRequest.notes }) // Only include notes if defined
     };
 
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       'violations.count': 0,
       'violations.isBlocked': false,
       'violations.lastReset': resetEntry.resetAt,

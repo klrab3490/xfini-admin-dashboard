@@ -46,7 +46,7 @@ export default function AccountsPage() {
   }, []);
 
   useEffect(() => {
-    loadStudents();
+    void Promise.resolve().then(() => loadStudents());
   }, [loadStudents]);
 
   const filtered = students.filter((s) => {

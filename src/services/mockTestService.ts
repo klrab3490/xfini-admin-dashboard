@@ -10,7 +10,7 @@
 
 import {
   collection, doc, getDocs, getDoc, query, where, orderBy,
-  limit, startAfter, Timestamp, onSnapshot,
+  limit, startAfter, onSnapshot,
   type DocumentSnapshot, type QueryConstraint,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
@@ -21,10 +21,6 @@ import type {
   Attempt, AttemptStatus,
   Cohort,
   QuestionReport,
-  StartAttemptRequest, StartAttemptResponse,
-  GradeAnswerRequest, GradeAnswerResponse,
-  FinishAttemptRequest, FinishAttemptResponse,
-  GetAttemptReviewRequest, GetAttemptReviewResponse,
   CreateQuestionRequest,
   UpdateQuestionRequest,
   BulkImportQuestionsRequest, BulkImportQuestionsResponse,

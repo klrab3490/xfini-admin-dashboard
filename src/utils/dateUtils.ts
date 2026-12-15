@@ -6,7 +6,9 @@ export function toDate(value: Date | Timestamp | null | undefined): Date | undef
   if (value instanceof Timestamp) return value.toDate();
   if (value instanceof Date) return value;
   // Defensive: handle plain objects with .toDate (e.g. server snapshots not fully hydrated)
-  if (typeof (value as any).toDate === 'function') return (value as any).toDate();
+  if (typeof (value as { toDate?: () => Date }).toDate === 'function') {
+    return (value as { toDate: () => Date }).toDate();
+  }
   return undefined;
 }
 

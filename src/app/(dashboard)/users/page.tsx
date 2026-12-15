@@ -60,7 +60,7 @@ export default function UsersPage() {
   }, []);
 
   useEffect(() => {
-    loadUsers();
+    void Promise.resolve().then(() => loadUsers());
   }, [loadUsers]);
 
   const handleDelete = async () => {

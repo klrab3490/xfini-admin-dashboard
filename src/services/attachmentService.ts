@@ -2,8 +2,7 @@ import {
   ref, 
   uploadBytes, 
   getDownloadURL, 
-  deleteObject,
-  getMetadata
+  deleteObject
 } from 'firebase/storage';
 import { storage } from '../firebase/config';
 import { MessageAttachment } from './messageService';
@@ -74,9 +73,10 @@ export type UploadProgressCallback = (progress: number) => void;
 export const uploadAttachment = async (
   file: File,
   senderId: string,
-  onProgress?: UploadProgressCallback
+  _onProgress?: UploadProgressCallback
 ): Promise<MessageAttachment> => {
   try {
+    void _onProgress;
     // Validate file first
     const validation = validateFile(file);
     if (!validation.valid) {

@@ -38,7 +38,7 @@ export default function AttemptManagementPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   return (

@@ -42,7 +42,7 @@ export default function PiracyTrackingPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   const handleReset = async (v: ViolationSummary) => {

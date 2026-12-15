@@ -23,7 +23,7 @@ export async function toggleDeviceRestriction(
       throw new Error('User not found');
     }
 
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       'deviceRestriction.enabled': enabled,
       updatedAt: Timestamp.now()
     };

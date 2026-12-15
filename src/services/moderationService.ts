@@ -56,13 +56,19 @@ export const deleteMessageAttachments = async (
   }
 };
 
+export interface ModerationMessage {
+  id: string;
+  timestamp: Date;
+  [key: string]: unknown;
+}
+
 // Get user's message activity for moderation review
 export const getUserMessageActivity = async (
   userId: string,
   collectionName: 'communityChat' | 'pastQuestions' = 'pastQuestions'
 ): Promise<{
   success: boolean;
-  messages?: any[];
+  messages?: ModerationMessage[];
   totalCount?: number;
   error?: string;
 }> => {
@@ -73,7 +79,7 @@ export const getUserMessageActivity = async (
     );
     
     const snapshot = await getDocs(q);
-    const messages: any[] = [];
+    const messages: ModerationMessage[] = [];
     
     snapshot.forEach((doc) => {
       const data = doc.data();
@@ -151,7 +157,7 @@ export const searchMessagesForModeration = async (
   limit: number = 50
 ): Promise<{
   success: boolean;
-  messages?: any[];
+  messages?: ModerationMessage[];
   error?: string;
 }> => {
   try {
@@ -164,7 +170,7 @@ export const searchMessagesForModeration = async (
     );
     
     const snapshot = await getDocs(q);
-    const messages: any[] = [];
+    const messages: ModerationMessage[] = [];
     
     snapshot.forEach((doc) => {
       const data = doc.data();

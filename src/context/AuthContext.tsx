@@ -89,7 +89,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [currentUser?.uid]);
+  }, [currentUser]);
 
   const logout = useCallback(async () => {
     try {
@@ -116,7 +116,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       await emergencyLogout();
       setLoading(false);
     }
-  }, [currentUser?.uid, emergencyLogout]);
+  }, [currentUser, emergencyLogout]);
 
   return (
     <AuthContext.Provider

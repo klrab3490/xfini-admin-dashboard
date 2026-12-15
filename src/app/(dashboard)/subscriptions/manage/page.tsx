@@ -56,7 +56,7 @@ export default function SubscriptionManagementPage() {
   }, []);
 
   useEffect(() => {
-    loadAll();
+    void Promise.resolve().then(() => loadAll());
   }, [loadAll]);
 
   const filtered = items.filter((sub) => {

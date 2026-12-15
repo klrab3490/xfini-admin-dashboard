@@ -10,12 +10,10 @@ import {
   deleteDoc,
   getDoc,
   Timestamp,
-  limit as firestoreLimit,
   serverTimestamp,
   writeBatch
 } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
-import { db, functions } from '../firebase/config';
+import { db } from '../firebase/config';
 import { Subscription, SubscriptionPlan } from '../types/subscription';
 import { updateUserAssignedCourses } from './authService';
 
@@ -58,8 +56,8 @@ export const computeEffectiveEndDate = (
  * for legacy documents that have not been backfilled yet.
  */
 export const getEffectiveEndDate = (sub: Subscription): Date => {
-  const toDate = (v: any): Date =>
-    v instanceof Date ? v : (v?.toDate?.() ?? new Date());
+  const toDate = (v: unknown): Date =>
+    v instanceof Date ? v : ((v as { toDate?: () => Date })?.toDate?.() ?? new Date());
   if (sub.effectiveEndDate) return toDate(sub.effectiveEndDate);
   const endDate = toDate(sub.endDate);
   const examDate = sub.examDate ? toDate(sub.examDate) : null;
@@ -396,7 +394,7 @@ export const createSubscription = async (
 
     const effectiveEndDate = computeEffectiveEndDate(endDate, examDate ?? null);
 
-    const subscriptionData: any = {
+    const subscriptionData: Record<string, unknown> = {
       userId: userId || '',
       planId: planId || '',
       planName: planName || 'Basic Subscription',
@@ -450,7 +448,7 @@ export const createSubscription = async (
       createdAt: new Date(),
       updatedAt: new Date(),
       status: 'active' as const
-    };
+    } as Subscription;
   } catch (error) {
     console.error('Error creating subscription:', error);
     // Return a placeholder subscription with error flag instead of throwing
@@ -462,7 +460,7 @@ export const createSubscription = async (
       startDate: new Date(),
       endDate: new Date(),
       examDate: null,
-      status: 'error' as any,
+      status: 'error' as Subscription['status'],
       notificationsSent: {
         studentPreExpiry: false,
         adminPreExpiry: false
@@ -584,7 +582,7 @@ export const updateSubscriptionExamDate = async (
       : (subscription.endDate as Timestamp).toDate();
     const effectiveEndDate = computeEffectiveEndDate(endDate, examDate);
 
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       updatedAt: serverTimestamp(),
       effectiveEndDate: Timestamp.fromDate(effectiveEndDate),
       // If shortening (or extending back to endDate), reset pre-expiry flags
@@ -813,7 +811,7 @@ export const createSubscriptionPlan = async (
   isDurationInDays: boolean = false
 ): Promise<SubscriptionPlan> => {
   try {
-    const planData: any = {
+    const planData: Record<string, unknown> = {
       name,
       description,
       price,
@@ -834,7 +832,7 @@ export const createSubscriptionPlan = async (
     return {
       id: docRef.id,
       ...planData
-    };
+    } as SubscriptionPlan;
   } catch (error) {
     console.error('Error creating subscription plan:', error);
     throw error;
@@ -855,7 +853,7 @@ export const updateSubscriptionPlan = async (
   try {
     const planRef = doc(db, 'subscriptionPlans', id);
     
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       name,
       description,
       price,

@@ -3,7 +3,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  addDoc,
   updateDoc,
   deleteDoc,
   query,
@@ -21,12 +20,13 @@ import {
   getDownloadURL,
   deleteObject,
   listAll,
-  uploadBytesResumable
+  uploadBytesResumable,
+  type StorageReference
 } from 'firebase/storage';
 import { db, storage } from '../firebase/config';
 import { generateSafeId, generateStructuredCourseId } from '../utils/idGenerator';
 import { getUserSubscriptions, getEffectiveEndDate } from './subscriptionService';
-import { updateUserAssignedCourses, setUserCustomClaims } from './authService';
+import { setUserCustomClaims } from './authService';
 
 // Progress callback types for upload operations
 export type UploadProgressCallback = (fileName: string, progress: number) => void;
@@ -270,7 +270,7 @@ export const updateCourse = async (id: string, courseData: Partial<Omit<Course, 
     const courseRef = doc(db, 'courses', id);
 
     // Ensure both fields are updated when one is changed
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       ...courseData,
       updatedAt: new Date()
     };
@@ -402,7 +402,7 @@ export const getModuleById = async (id: string): Promise<Module | null> => {
 
 export const createModule = async (moduleData: Omit<Module, 'id' | 'createdAt' | 'updatedAt'>): Promise<Module> => {
   try {
-    const module = {
+    const newModule = {
       ...moduleData,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -413,7 +413,7 @@ export const createModule = async (moduleData: Omit<Module, 'id' | 'createdAt' |
 
     // Use setDoc with the custom ID
     const moduleRef = doc(db, 'modules', moduleId).withConverter(moduleConverter);
-    await setDoc(moduleRef, module);
+    await setDoc(moduleRef, newModule);
 
     // 🔥 IMPORTANT: Update the course document to trigger content update notifications
     // This will trigger the notifyCourseUpdate Cloud Function which detects module additions
@@ -426,7 +426,7 @@ export const createModule = async (moduleData: Omit<Module, 'id' | 'createdAt' |
 
     return {
       id: moduleId,
-      ...module
+      ...newModule
     };
   } catch (error) {
     console.error('Error creating module:', error);
@@ -544,8 +544,8 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
     // Convert any non-serializable objects in the content item
     // Only include fields that are not undefined to avoid Firestore errors
     // Helper: normalize a single ContentItem for Firestore (preserves all fields)
-    const normalizeItem = (item: ContentItem, index: number): any => {
-      const normalized: any = {
+    const normalizeItem = (item: ContentItem, index: number): Record<string, unknown> => {
+      const normalized: Record<string, unknown> = {
         id: item.id,
         title: item.title,
         description: item.description || '',
@@ -656,8 +656,8 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
     // Convert any non-serializable objects in the content item
     // Only include fields that are not undefined to avoid Firestore errors
     // Helper: normalize a single ContentItem for Firestore (preserves all fields)
-    const normalizeItem = (item: ContentItem, index: number): any => {
-      const normalized: any = {
+    const normalizeItem = (item: ContentItem, index: number): Record<string, unknown> => {
+      const normalized: Record<string, unknown> = {
         id: item.id,
         title: item.title,
         description: item.description || '',
@@ -850,7 +850,7 @@ export const bulkAssignCourse = async (
   successCount: number;
   failCount: number;
   failedUsers: Array<{ userId: string; reason: string }>;
-  notificationResult?: any;
+  notificationResult?: unknown;
 }> => {
   try {
     let successCount = 0;
@@ -1094,19 +1094,17 @@ export const getModuleStatsForCourses = async (courseIds: string[]): Promise<Rec
 export const permanentlyDeleteModule = async (courseId: string, moduleId: string): Promise<void> => {
   try {
     // Step 1: Get the module to access its content
-    const module = await getModuleById(moduleId);
+    const targetModule = await getModuleById(moduleId);
 
-    if (!module) {
+    if (!targetModule) {
       throw new Error('Module not found');
     }
 
     // Step 2: Delete all content files from storage
-    const moduleStorageRef = ref(storage, `courses/${courseId}/modules/${moduleId}`);
-
     try {
       // Delete content using URL-based approach first (for backward compatibility)
-      if (module.content?.videos) {
-        for (const item of module.content.videos) {
+      if (targetModule.content?.videos) {
+        for (const item of targetModule.content.videos) {
           try {
             await deleteContent(courseId, moduleId, 'video', item.url || '');
           } catch (error) {
@@ -1115,8 +1113,8 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
         }
       }
 
-      if (module.content?.notes) {
-        for (const item of module.content.notes) {
+      if (targetModule.content?.notes) {
+        for (const item of targetModule.content.notes) {
           // Only try to delete files for notes that have URLs (old file-based notes)
           if (item.url) {
             try {
@@ -1130,8 +1128,8 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
         }
       }
 
-      if (module.content?.pdfs) {
-        for (const item of module.content.pdfs) {
+      if (targetModule.content?.pdfs) {
+        for (const item of targetModule.content.pdfs) {
           try {
             await deleteContent(courseId, moduleId, 'pdf', item.url || '');
           } catch (error) {
@@ -1140,8 +1138,8 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
         }
       }
 
-      if (module.content?.images) {
-        for (const item of module.content.images) {
+      if (targetModule.content?.images) {
+        for (const item of targetModule.content.images) {
           try {
             await deleteContent(courseId, moduleId, 'image', item.url || '');
           } catch (error) {
@@ -1150,8 +1148,8 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
         }
       }
 
-      if (module.content?.audios) {
-        for (const item of module.content.audios) {
+      if (targetModule.content?.audios) {
+        for (const item of targetModule.content.audios) {
           try {
             await deleteContent(courseId, moduleId, 'audio', item.url || '');
           } catch (error) {
@@ -1171,7 +1169,7 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
         const imagesFolderRef = ref(storage, `courses/${courseId}/modules/${moduleId}/images`);
         const audiosFolderRef = ref(storage, `courses/${courseId}/modules/${moduleId}/audios`);
 
-        const deleteFilesInFolder = async (folderRef: any) => {
+        const deleteFilesInFolder = async (folderRef: StorageReference) => {
           try {
             // List all files in the folder
             const { items } = await listAll(folderRef);
@@ -1223,11 +1221,11 @@ export const permanentlyDeleteCourse = async (courseId: string): Promise<void> =
     const modules = await getModulesByCourseId(courseId);
 
     // Step 2: Delete each module and its content
-    for (const module of modules) {
+    for (const mod of modules) {
       try {
-        await permanentlyDeleteModule(courseId, module.id);
+        await permanentlyDeleteModule(courseId, mod.id);
       } catch (error) {
-        console.warn(`Failed to delete module ${module.id}`, error);
+        console.warn(`Failed to delete module ${mod.id}`, error);
         // Continue with other module deletions even if one fails
       }
     }
@@ -1270,7 +1268,7 @@ export const permanentlyDeleteCourse = async (courseId: string): Promise<void> =
     // Step 4: Delete all course content from storage using a direct approach
     try {
       const courseFolderRef = ref(storage, `courses/${courseId}`);
-      const deleteFolder = async (folderRef: any) => {
+      const deleteFolder = async (folderRef: StorageReference) => {
         try {
           const result = await listAll(folderRef);
 
@@ -1428,8 +1426,8 @@ export const uploadContentWithProgress = async (
             // Convert any non-serializable objects in the content item
             // Only include fields that are not undefined to avoid Firestore errors
             // Helper: normalize a single ContentItem for Firestore (preserves all fields)
-            const normalizeItem = (item: ContentItem, index: number): any => {
-              const normalized: any = {
+            const normalizeItem = (item: ContentItem, index: number): Record<string, unknown> => {
+              const normalized: Record<string, unknown> = {
                 id: item.id,
                 title: item.title,
                 description: item.description || '',
@@ -1616,7 +1614,7 @@ export const updateContentOrder = async (
     }
 
     const moduleData = moduleSnap.data();
-    console.log(`📖 Current module data for ${contentType}:`, moduleData.content?.[contentType]?.map((item: any) => ({ id: item.id, title: item.title, order: item.order })));
+    console.log(`📖 Current module data for ${contentType}:`, moduleData.content?.[contentType]?.map((item: ContentItem) => ({ id: item.id, title: item.title, order: item.order })));
 
     // Initialize content structure with current data
     const content = {
@@ -1630,7 +1628,7 @@ export const updateContentOrder = async (
 
     // Update the specific content type with new order and order numbers
     content[contentType] = reorderedItems.map((item, index) => {
-      const updatedItem: any = {
+      const updatedItem: Record<string, unknown> = {
         id: item.id,
         title: item.title,
         description: item.description || '',
@@ -1659,7 +1657,7 @@ export const updateContentOrder = async (
       return updatedItem;
     });
 
-    console.log(`💾 Final ${contentType} content before database update:`, content[contentType].map((item: any) => ({ id: item.id, title: item.title, order: item.order })));
+    console.log(`💾 Final ${contentType} content before database update:`, content[contentType].map((item: Record<string, unknown>) => ({ id: item.id, title: item.title, order: item.order })));
 
     // Update the module document
     await updateDoc(moduleRef, {
@@ -1673,7 +1671,7 @@ export const updateContentOrder = async (
     const updatedModuleSnap = await getDoc(moduleRef);
     if (updatedModuleSnap.exists()) {
       const updatedData = updatedModuleSnap.data();
-      console.log(`🔍 Verification - Updated ${contentType} in database:`, updatedData.content?.[contentType]?.map((item: any) => ({ id: item.id, title: item.title, order: item.order })));
+      console.log(`🔍 Verification - Updated ${contentType} in database:`, updatedData.content?.[contentType]?.map((item: ContentItem) => ({ id: item.id, title: item.title, order: item.order })));
     }
   } catch (error) {
     console.error('Error updating content order:', error);

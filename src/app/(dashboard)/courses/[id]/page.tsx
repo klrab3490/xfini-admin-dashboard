@@ -76,7 +76,7 @@ export default function CourseDetailPage() {
   }, [courseId]);
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   const handleCreateModule = async (e: React.FormEvent) => {

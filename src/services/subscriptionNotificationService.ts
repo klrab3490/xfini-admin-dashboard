@@ -114,7 +114,7 @@ export const markExpiredSubscriptions = async (): Promise<void> => {
 };
 
 // Manual trigger for subscription expiry notifications
-export const manualTriggerSubscriptionNotifications = async (): Promise<{success: boolean; message: string; stats: any}> => {
+export const manualTriggerSubscriptionNotifications = async (): Promise<{success: boolean; message: string; stats: Record<string, unknown>}> => {
   try {
     // Get subscriptions expiring in the next 7 days
     const expiringSubscriptions = await getExpiringSubscriptions(7);

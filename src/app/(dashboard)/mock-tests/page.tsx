@@ -46,7 +46,7 @@ export default function MockTestDashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadTests();
+    void Promise.resolve().then(() => loadTests());
   }, [loadTests]);
 
   return (

@@ -34,7 +34,7 @@ function getWebGLFingerprint(): string {
     const renderer = debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : 'unknown';
     
     return `${vendor}-${renderer}`;
-  } catch (e) {
+  } catch {
     return 'webgl-error';
   }
 }
@@ -57,7 +57,7 @@ function getCanvasFingerprint(): string {
     ctx.fillRect(100, 5, 80, 20);
     
     return canvas.toDataURL();
-  } catch (e) {
+  } catch {
     return 'canvas-error';
   }
 }
@@ -66,7 +66,7 @@ function getCanvasFingerprint(): string {
  * Collect comprehensive device information
  */
 function collectDeviceInfo(): DeviceInfo {
-  const nav = navigator as any;
+  const nav = navigator as Navigator & { deviceMemory?: number };
   
   return {
     userAgent: navigator.userAgent,

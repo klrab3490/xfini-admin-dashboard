@@ -47,7 +47,7 @@ export default function SubscriptionDashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   return (

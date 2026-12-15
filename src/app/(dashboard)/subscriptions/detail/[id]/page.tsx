@@ -37,7 +37,7 @@ export default function SubscriptionDetailPage() {
   }, [subId]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   const handleCancel = async () => {

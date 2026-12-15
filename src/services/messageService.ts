@@ -20,8 +20,7 @@ import {
 import { 
   ref, 
   uploadBytes, 
-  getDownloadURL,
-  deleteObject 
+  getDownloadURL 
 } from 'firebase/storage';
 import { db, storage } from '../firebase/config';
 
@@ -156,7 +155,7 @@ export const sendDirectMessage = async (
       messageType = text.trim() ? 'mixed' : 'attachment';
     }
 
-    const messageData: any = {
+    const messageData: Record<string, unknown> = {
       text,
       senderId,
       senderName,
@@ -211,7 +210,7 @@ export const sendBroadcastMessage = async (
       messageType = text.trim() ? 'mixed' : 'attachment';
     }
 
-    const messageData: any = {
+    const messageData: Record<string, unknown> = {
       text,
       senderId,
       senderName,
@@ -272,7 +271,7 @@ export const sendCommunityMessage = async (
       messageType = text.trim() ? 'mixed' : 'attachment';
     }
 
-    const messageData: any = {
+    const messageData: Record<string, unknown> = {
       text,
       senderId,
       senderName,
@@ -329,7 +328,7 @@ export const sendPastQuestionsMessage = async (
       messageType = text.trim() ? 'mixed' : 'attachment';
     }
 
-    const messageData: any = {
+    const messageData: Record<string, unknown> = {
       text,
       senderId,
       senderName,

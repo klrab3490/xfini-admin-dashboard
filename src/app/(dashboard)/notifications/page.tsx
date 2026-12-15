@@ -39,7 +39,7 @@ export default function NotificationsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   return (

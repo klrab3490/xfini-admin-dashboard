@@ -33,7 +33,7 @@ export default function TestDetailPage() {
   }, [testId]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   const handleTogglePublish = async () => {

@@ -423,7 +423,7 @@ export const updateUserAssignedCourses = async (
 ): Promise<{
   success: boolean;
   newlyAssigned: string[];
-  notificationResult?: any;
+  notificationResult?: unknown;
 }> => {
   try {
     // Get the user's current assignments

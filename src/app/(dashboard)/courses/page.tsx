@@ -78,7 +78,7 @@ export default function CoursesPage() {
   }, [currentUser, isAdmin]);
 
   useEffect(() => {
-    loadCourses();
+    void Promise.resolve().then(() => loadCourses());
   }, [loadCourses]);
 
   const handleTogglePin = async (course: Course) => {
