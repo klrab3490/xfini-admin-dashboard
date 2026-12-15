@@ -16,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://admin.xfiniacademy.com'),
   title: 'AdminBriffini — Admin Dashboard',
   description: 'Course, student, subscription, and mock test management dashboard',
 };
