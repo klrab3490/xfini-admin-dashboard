@@ -12,8 +12,6 @@ import {
   Music,
   Link2,
   Plus,
-  Trash2,
-  ExternalLink,
   Loader2,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,10 +20,12 @@ import {
   createTextNote,
   uploadContentWithProgress,
   deleteContent,
+  updateContentOrder,
   type Module,
   type ContentItem,
 } from '@/services/courseService';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { SortableContentList } from '@/components/SortableContentList';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -223,57 +223,56 @@ export default function ModuleDetailPage() {
                   <CardContent>
                     {loading ? (
                       <Skeleton className="h-24 w-full" />
-                    ) : items.length === 0 ? (
-                      <p className="py-6 text-center text-sm text-muted-foreground">
-                        No {label.toLowerCase()} in this module yet.
-                      </p>
                     ) : (
-                      <div className="space-y-2">
-                        {items.map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex items-center justify-between rounded-lg border p-3"
-                          >
-                            <div className="min-w-0 flex-1 pr-4">
-                              <p className="truncate font-medium">{item.title}</p>
-                              {item.text && (
-                                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                  {item.text}
-                                </p>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {item.url && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  nativeButton={false}
-                                  render={
-                                    <a
-                                      href={item.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      aria-label="Open resource"
-                                    />
-                                  }
-                                >
-                                  <ExternalLink className="h-4 w-4" />
-                                </Button>
-                              )}
-                              {key !== 'links' && item.url && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => handleDeleteItem(singularType, item)}
-                                  className="text-destructive hover:text-destructive"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <SortableContentList
+                        items={items}
+                        contentType={key}
+                        emptyMessage={`No ${label.toLowerCase()} in this module yet.`}
+                        onReorder={async (reordered) => {
+                          try {
+                            await updateContentOrder(moduleId, key, reordered);
+                            toast.success('Order updated');
+                            void loadModule();
+                          } catch (err) {
+                            console.error(err);
+                            toast.error('Failed to reorder content');
+                          }
+                        }}
+                        onDelete={(id) => {
+                          const target = items.find((i) => i.id === id);
+                          if (target && key !== 'links') {
+                            void handleDeleteItem(singularType, target);
+                          }
+                        }}
+                        onTogglePublish={async (id, isPublished) => {
+                          try {
+                            const updated = items.map((i) =>
+                              i.id === id ? { ...i, isPublished } : i
+                            );
+                            await updateContentOrder(moduleId, key, updated);
+                            toast.success(isPublished ? 'Published' : 'Set to draft');
+                            void loadModule();
+                          } catch (err) {
+                            console.error(err);
+                            toast.error('Failed to update publish status');
+                          }
+                        }}
+                        onToggleOneTimeView={async (id, isOneTimeView) => {
+                          try {
+                            const updated = items.map((i) =>
+                              i.id === id ? { ...i, isOneTimeView } : i
+                            );
+                            await updateContentOrder(moduleId, key, updated);
+                            toast.success(
+                              isOneTimeView ? 'One-Time View enabled' : 'One-Time View disabled'
+                            );
+                            void loadModule();
+                          } catch (err) {
+                            console.error(err);
+                            toast.error('Failed to update view mode');
+                          }
+                        }}
+                      />
                     )}
                   </CardContent>
                 </Card>
