@@ -64,8 +64,8 @@ const CONTENT_TYPES: Array<{
 ];
 
 export default function ModuleDetailPage() {
-  const params = useParams<{ courseId: string; moduleId: string }>();
-  const { courseId, moduleId } = params;
+  const params = useParams<{ id: string; moduleId: string }>();
+  const { id: courseId, moduleId } = params;
 
   const [mod, setMod] = useState<Module | null>(null);
   const [loading, setLoading] = useState(true);
