@@ -119,7 +119,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           const expiresAtMs = Date.parse(tokenResult.expirationTime);
           const hasAdminAccess = mappedUser?.role === 'admin' || claims.role === 'admin';
 
-          if (!mappedUser || !hasAdminAccess || !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
+          if (
+            !mappedUser ||
+            !hasAdminAccess ||
+            !Number.isFinite(expiresAtMs) ||
+            expiresAtMs <= Date.now()
+          ) {
             await logOut().catch(() => undefined);
             if (isMounted) {
               clearAuthState();
@@ -133,9 +138,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setCurrentUser(mappedUser);
           setIsAdmin(true);
           setAssignedCourseIds(
-            (claims.assignedCourseIds as string[] | undefined) ??
-              mappedUser.assignedCourseIds ??
-              []
+            (claims.assignedCourseIds as string[] | undefined) ?? mappedUser.assignedCourseIds ?? []
           );
         } else if (isMounted) {
           clearAuthState();
