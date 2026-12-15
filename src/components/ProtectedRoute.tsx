@@ -20,19 +20,28 @@ export function ProtectedRoute({
   requiredRole = 'admin',
   checkCourseAccess = false,
 }: ProtectedRouteProps) {
-  const { currentUser, loading, isAdmin, customClaims } = useAuth();
+  const { currentUser, loading, isAdmin, customClaims, logout } = useAuth();
   const router = useRouter();
   const params = useParams<{ id?: string; courseId?: string }>();
   const [accessChecking, setAccessChecking] = useState(false);
   const [hasAccess, setHasAccess] = useState(true);
 
   const courseId = params?.id || params?.courseId;
+  const resolvedRole = (customClaims?.role as string | undefined) || currentUser?.role;
+  const isAuthorizedAdmin = Boolean(currentUser && (isAdmin || resolvedRole === 'admin'));
 
   useEffect(() => {
-    if (!loading && !currentUser) {
+    if (loading) return;
+    if (!currentUser) {
       router.replace('/login');
+      return;
     }
-  }, [loading, currentUser, router]);
+    if (!isAuthorizedAdmin) {
+      void logout().finally(() => {
+        router.replace('/login');
+      });
+    }
+  }, [loading, currentUser, isAuthorizedAdmin, logout, router]);
 
   useEffect(() => {
     const checkAccess = async () => {
@@ -61,7 +70,7 @@ export function ProtectedRoute({
     checkAccess();
   }, [currentUser, checkCourseAccess, courseId, customClaims]);
 
-  if (loading || accessChecking || !currentUser) {
+  if (loading || accessChecking || !currentUser || !isAuthorizedAdmin) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
