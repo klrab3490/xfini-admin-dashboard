@@ -111,12 +111,13 @@ export default function PiracyTrackingPage() {
                         <TableCell>{v.count}</TableCell>
                         <TableCell>
                           <Badge
-                            variant={
+                            variant="outline"
+                            className={
                               v.status === 'BLOCKED'
-                                ? 'destructive'
+                                ? 'border-red-500/30 bg-red-500/15 text-red-700 dark:text-red-400'
                                 : v.status === 'WARNING'
-                                  ? 'secondary'
-                                  : 'outline'
+                                  ? 'border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                             }
                           >
                             {v.status}
