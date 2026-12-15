@@ -102,8 +102,8 @@ export default function PiracyTrackingPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    violations.map((v) => (
-                      <TableRow key={v.userId}>
+                    violations.map((v, index) => (
+                      <TableRow key={`${v.userId}-${index}`}>
                         <TableCell>
                           <div className="font-medium">{v.userName || v.userEmail}</div>
                           <div className="text-xs text-muted-foreground">{v.userEmail}</div>
