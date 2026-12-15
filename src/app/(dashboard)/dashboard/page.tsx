@@ -59,12 +59,12 @@ export default function DashboardPage() {
           getActiveSubscribedStudentCount(),
           getActiveCourses(),
           getPendingDeletionCount().catch(() => 0),
-          getDocs(
-            query(collection(db, 'users'), orderBy('createdAt', 'desc'), limit(5))
-          ).catch(() => null),
-          getDocs(
-            query(collection(db, 'courses'), orderBy('createdAt', 'desc'), limit(5))
-          ).catch(() => null),
+          getDocs(query(collection(db, 'users'), orderBy('createdAt', 'desc'), limit(5))).catch(
+            () => null
+          ),
+          getDocs(query(collection(db, 'courses'), orderBy('createdAt', 'desc'), limit(5))).catch(
+            () => null
+          ),
         ]);
 
       setActiveStudents(studentsCount);
@@ -125,9 +125,9 @@ export default function DashboardPage() {
             Refresh
           </Button>
           <Button size="sm" nativeButton={false} render={<Link href="/courses/create" />}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Course
-            </Button>
+            <Plus className="mr-2 h-4 w-4" />
+            New Course
+          </Button>
         </div>
       </div>
 
@@ -150,9 +150,7 @@ export default function DashboardPage() {
             ) : (
               <div className="text-2xl font-bold">{activeStudents.toLocaleString()}</div>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">
-              Students with active subscriptions
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">Students with active subscriptions</p>
           </CardContent>
         </Card>
 
@@ -167,9 +165,7 @@ export default function DashboardPage() {
             ) : (
               <div className="text-2xl font-bold">{activeCourses.toLocaleString()}</div>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">
-              Published and active courses
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">Published and active courses</p>
           </CardContent>
         </Card>
 
@@ -184,9 +180,7 @@ export default function DashboardPage() {
             ) : (
               <div className="text-2xl font-bold">{pendingDeletions.toLocaleString()}</div>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">
-              Scheduled account purge requests
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">Scheduled account purge requests</p>
           </CardContent>
         </Card>
       </div>
@@ -199,10 +193,15 @@ export default function DashboardPage() {
               <CardTitle>Recent Users</CardTitle>
               <CardDescription>Latest accounts added to the platform</CardDescription>
             </div>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/users/create" />}>
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add User
-              </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/users/create" />}
+            >
+              <UserPlus className="mr-2 h-4 w-4" />
+              Add User
+            </Button>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -248,10 +247,15 @@ export default function DashboardPage() {
               <CardTitle>Recent Courses</CardTitle>
               <CardDescription>Recently created courses</CardDescription>
             </div>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/courses" />}>
-                View All
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/courses" />}
+            >
+              View All
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
           </CardHeader>
           <CardContent>
             {loading ? (

@@ -9,9 +9,9 @@ firebase.initializeApp(firebaseConfig);
 const messaging = firebase.messaging();
 
 // Handle background messages
-messaging.onBackgroundMessage(function(payload) {
+messaging.onBackgroundMessage(function (payload) {
   console.log('[firebase-messaging-sw.js] Received background message ', payload);
-  
+
   // Get notification data
   const notificationType = payload.data?.type || 'general';
   const notificationTitle = payload.notification?.title || 'New Notification';
@@ -21,7 +21,7 @@ messaging.onBackgroundMessage(function(payload) {
     badge: '/vite.svg',
     data: payload.data,
     tag: getNotificationTag(notificationType),
-    renotify: true
+    renotify: true,
   };
 
   // Get channel_id from the payload
@@ -34,7 +34,11 @@ messaging.onBackgroundMessage(function(payload) {
   }
 
   // Add vibration for chat messages, community messages, and past questions
-  if (notificationType === 'chat' || notificationType === 'community_chat' || notificationType === 'past_questions') {
+  if (
+    notificationType === 'chat' ||
+    notificationType === 'community_chat' ||
+    notificationType === 'past_questions'
+  ) {
     notificationOptions.vibrate = [200, 100, 200];
   }
 
@@ -45,7 +49,7 @@ messaging.onBackgroundMessage(function(payload) {
     // Set a specific action to open community chat when clicked
     notificationOptions.data = {
       ...notificationOptions.data,
-      openCommunityChat: true
+      openCommunityChat: true,
     };
   }
 
@@ -56,7 +60,7 @@ messaging.onBackgroundMessage(function(payload) {
     // Set a specific action to open past questions when clicked
     notificationOptions.data = {
       ...notificationOptions.data,
-      openPastQuestions: true
+      openPastQuestions: true,
     };
   }
 
@@ -78,20 +82,20 @@ function getNotificationTag(type) {
 }
 
 // Handle notification click
-self.addEventListener('notificationclick', function(event) {
+self.addEventListener('notificationclick', function (event) {
   console.log('[firebase-messaging-sw.js] Notification click: ', event);
-  
+
   // Close the notification
   event.notification.close();
-  
+
   // Extract data from the notification
   const notificationType = event.notification.data?.type || 'general';
   const openCommunityChat = event.notification.data?.openCommunityChat || false;
   const openPastQuestions = event.notification.data?.openPastQuestions || false;
-  
+
   // Create the URL to navigate to based on notification type
   let url = '/';
-  
+
   if (notificationType === 'chat') {
     url = '/chat';
   } else if (notificationType === 'community_chat' || openCommunityChat) {
@@ -99,25 +103,26 @@ self.addEventListener('notificationclick', function(event) {
   } else if (notificationType === 'past_questions' || openPastQuestions) {
     url = '/chat?mode=pastQuestions';
   }
-  
+
   // Open or focus the appropriate window/tab
   event.waitUntil(
-    clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true
-    })
-    .then(function(clientList) {
-      // If we have a client already open, focus it
-      for (var i = 0; i < clientList.length; i++) {
-        var client = clientList[i];
-        if (client.url.includes(url) && 'focus' in client) {
-          return client.focus();
+    clients
+      .matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      })
+      .then(function (clientList) {
+        // If we have a client already open, focus it
+        for (var i = 0; i < clientList.length; i++) {
+          var client = clientList[i];
+          if (client.url.includes(url) && 'focus' in client) {
+            return client.focus();
+          }
         }
-      }
-      // Otherwise open a new window
-      if (clients.openWindow) {
-        return clients.openWindow(url);
-      }
-    })
+        // Otherwise open a new window
+        if (clients.openWindow) {
+          return clients.openWindow(url);
+        }
+      })
   );
-}); 
+});

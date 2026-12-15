@@ -5,7 +5,12 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
-import { getUserById, getUserLoginLogs, type UserDetails, type LoginLog } from '@/services/userService';
+import {
+  getUserById,
+  getUserLoginLogs,
+  type UserDetails,
+  type LoginLog,
+} from '@/services/userService';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -43,9 +48,14 @@ export default function UserDetailPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/users" />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/users" />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
                 {loading ? 'Loading...' : user?.displayName || 'User Details'}
@@ -53,10 +63,15 @@ export default function UserDetailPage() {
               <p className="text-sm text-muted-foreground">{user?.email}</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/users/${userId}/edit`} />}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Edit User
-            </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href={`/users/${userId}/edit`} />}
+          >
+            <Pencil className="mr-2 h-4 w-4" />
+            Edit User
+          </Button>
         </div>
 
         {loading ? (

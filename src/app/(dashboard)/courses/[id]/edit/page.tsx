@@ -5,11 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  getCourseById,
-  updateCourse,
-  uploadCourseThumbnail,
-} from '@/services/courseService';
+import { getCourseById, updateCourse, uploadCourseThumbnail } from '@/services/courseService';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,9 +79,14 @@ export default function EditCoursePage() {
     <ProtectedRoute requiredRole="admin" checkCourseAccess>
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/courses/${courseId}`} />}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            nativeButton={false}
+            render={<Link href={`/courses/${courseId}`} />}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <h1 className="text-2xl font-bold tracking-tight">Edit Course</h1>
         </div>
 
@@ -144,14 +145,16 @@ export default function EditCoursePage() {
                       Make this course visible to assigned students
                     </p>
                   </div>
-                  <Switch
-                    id="published"
-                    checked={isPublished}
-                    onCheckedChange={setIsPublished}
-                  />
+                  <Switch id="published" checked={isPublished} onCheckedChange={setIsPublished} />
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button variant="outline" nativeButton={false} render={<Link href={`/courses/${courseId}`} />}>Cancel</Button>
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link href={`/courses/${courseId}`} />}
+                  >
+                    Cancel
+                  </Button>
                   <Button type="submit" disabled={submitting}>
                     {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Save Changes

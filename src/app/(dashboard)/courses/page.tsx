@@ -3,17 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  BookOpen,
-  Plus,
-  Search,
-  Pin,
-  PinOff,
-  Pencil,
-  Trash2,
-  Eye,
-  RefreshCw,
-} from 'lucide-react';
+import { BookOpen, Plus, Search, Pin, PinOff, Pencil, Trash2, Eye, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   getCourses,
@@ -53,9 +43,7 @@ export default function CoursesPage() {
     if (!currentUser) return;
     try {
       setLoading(true);
-      const list = isAdmin
-        ? await getCourses()
-        : await getAssignedCourses(currentUser.uid);
+      const list = isAdmin ? await getCourses() : await getAssignedCourses(currentUser.uid);
 
       list.sort((a, b) => {
         if (a.isPinned && !b.isPinned) return -1;
@@ -130,9 +118,9 @@ export default function CoursesPage() {
           </Button>
           {isAdmin && (
             <Button size="sm" nativeButton={false} render={<Link href="/courses/create" />}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Course
-              </Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Create Course
+            </Button>
           )}
         </div>
       </div>
@@ -159,7 +147,9 @@ export default function CoursesPage() {
             <BookOpen className="h-10 w-10 text-muted-foreground/60" />
             <h3 className="mt-4 text-lg font-semibold">No courses found</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              {search ? 'Try adjusting your search query.' : 'Create your first course to get started.'}
+              {search
+                ? 'Try adjusting your search query.'
+                : 'Create your first course to get started.'}
             </p>
           </CardContent>
         </Card>
@@ -219,10 +209,15 @@ export default function CoursesPage() {
                 </CardContent>
 
                 <CardFooter className="flex items-center justify-between border-t bg-muted/20 px-4 py-2.5">
-                  <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={`/courses/${course.id}`} />}>
-                      <Eye className="mr-1.5 h-3.5 w-3.5" />
-                      Open
-                    </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link href={`/courses/${course.id}`} />}
+                  >
+                    <Eye className="mr-1.5 h-3.5 w-3.5" />
+                    Open
+                  </Button>
                   {isAdmin && (
                     <div className="flex items-center gap-1">
                       <Button
@@ -237,9 +232,15 @@ export default function CoursesPage() {
                           <Pin className="h-4 w-4" />
                         )}
                       </Button>
-                      <Button variant="ghost" size="icon" title="Edit" nativeButton={false} render={<Link href={`/courses/${course.id}/edit`} />}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Edit"
+                        nativeButton={false}
+                        render={<Link href={`/courses/${course.id}/edit`} />}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -263,8 +264,8 @@ export default function CoursesPage() {
           <DialogHeader>
             <DialogTitle>Delete Course</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete &ldquo;{deleteTarget?.title}&rdquo;? This
-              will deactivate or remove the course.
+              Are you sure you want to delete &ldquo;{deleteTarget?.title}&rdquo;? This will
+              deactivate or remove the course.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

@@ -85,9 +85,14 @@ export default function EditUserPage() {
     <ProtectedRoute requiredRole="admin">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/users/${userId}`} />}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            nativeButton={false}
+            render={<Link href={`/users/${userId}`} />}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <h1 className="text-2xl font-bold tracking-tight">Edit User</h1>
         </div>
 
@@ -110,10 +115,7 @@ export default function EditUserPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Role</Label>
-                  <Select
-                    value={role}
-                    onValueChange={(v) => setRole(v as 'admin' | 'student')}
-                  >
+                  <Select value={role} onValueChange={(v) => setRole(v as 'admin' | 'student')}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -127,10 +129,7 @@ export default function EditUserPage() {
                   <Label>Assigned Courses</Label>
                   <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg border p-3">
                     {courses.map((c) => (
-                      <label
-                        key={c.id}
-                        className="flex cursor-pointer items-center gap-2 text-sm"
-                      >
+                      <label key={c.id} className="flex cursor-pointer items-center gap-2 text-sm">
                         <Checkbox
                           checked={assignedCourseIds.includes(c.id)}
                           onCheckedChange={() => toggleCourse(c.id)}
@@ -141,7 +140,13 @@ export default function EditUserPage() {
                   </div>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button variant="outline" nativeButton={false} render={<Link href={`/users/${userId}`} />}>Cancel</Button>
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link href={`/users/${userId}`} />}
+                  >
+                    Cancel
+                  </Button>
                   <Button type="submit" disabled={saving}>
                     {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Save Changes

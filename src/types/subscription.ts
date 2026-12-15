@@ -47,4 +47,4 @@ export interface SubscriptionNotification {
   read: boolean;
   createdAt: Date | Timestamp;
   targetApp: 'admin' | 'student' | 'both';
-} 
+}

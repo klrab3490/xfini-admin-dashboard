@@ -32,9 +32,14 @@ export default function MockTestAnalyticsPage() {
     <ProtectedRoute requiredRole="admin">
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/mock-tests" />}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            nativeButton={false}
+            render={<Link href="/mock-tests" />}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <h1 className="text-2xl font-bold tracking-tight">Mock Test Analytics</h1>
         </div>
 
@@ -44,7 +49,11 @@ export default function MockTestAnalyticsPage() {
               <CardTitle className="text-sm font-medium">Total Tests</CardTitle>
             </CardHeader>
             <CardContent>
-              {loading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{tests.length}</div>}
+              {loading ? (
+                <Skeleton className="h-8 w-16" />
+              ) : (
+                <div className="text-2xl font-bold">{tests.length}</div>
+              )}
             </CardContent>
           </Card>
           <Card>
@@ -52,7 +61,11 @@ export default function MockTestAnalyticsPage() {
               <CardTitle className="text-sm font-medium">Total Attempts</CardTitle>
             </CardHeader>
             <CardContent>
-              {loading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{totalAttempts}</div>}
+              {loading ? (
+                <Skeleton className="h-8 w-16" />
+              ) : (
+                <div className="text-2xl font-bold">{totalAttempts}</div>
+              )}
             </CardContent>
           </Card>
           <Card>
@@ -60,7 +73,11 @@ export default function MockTestAnalyticsPage() {
               <CardTitle className="text-sm font-medium">Avg Pass Rate</CardTitle>
             </CardHeader>
             <CardContent>
-              {loading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{avgPass}%</div>}
+              {loading ? (
+                <Skeleton className="h-8 w-16" />
+              ) : (
+                <div className="text-2xl font-bold">{avgPass}%</div>
+              )}
             </CardContent>
           </Card>
         </div>

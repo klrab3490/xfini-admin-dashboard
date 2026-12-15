@@ -78,11 +78,13 @@ export function ProtectedRoute({
             <Lock className="h-4 w-4" />
             <AlertTitle>Access Denied</AlertTitle>
             <AlertDescription>
-              You do not have permission to access this page. This page requires{' '}
-              {requiredRole} privileges.
+              You do not have permission to access this page. This page requires {requiredRole}{' '}
+              privileges.
             </AlertDescription>
           </Alert>
-          <Button className="mt-4" nativeButton={false} render={<Link href="/dashboard" />}>Go to Dashboard</Button>
+          <Button className="mt-4" nativeButton={false} render={<Link href="/dashboard" />}>
+            Go to Dashboard
+          </Button>
         </div>
       );
     }
@@ -98,7 +100,9 @@ export function ProtectedRoute({
             You do not have access to this course. Please contact an administrator.
           </AlertDescription>
         </Alert>
-        <Button className="mt-4" nativeButton={false} render={<Link href="/courses" />}>Back to Courses</Button>
+        <Button className="mt-4" nativeButton={false} render={<Link href="/courses" />}>
+          Back to Courses
+        </Button>
       </div>
     );
   }

@@ -68,9 +68,7 @@ export default function NotificationsPage() {
           {loading ? (
             <Skeleton className="h-32 w-full" />
           ) : items.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              No notifications yet.
-            </p>
+            <p className="py-6 text-center text-sm text-muted-foreground">No notifications yet.</p>
           ) : (
             <div className="space-y-2">
               {items.map((n) => (
@@ -79,9 +77,7 @@ export default function NotificationsPage() {
                     <p className="font-medium">{n.title || 'Notification'}</p>
                     {n.type && <Badge variant="outline">{n.type}</Badge>}
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {n.message || n.body || ''}
-                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">{n.message || n.body || ''}</p>
                 </div>
               ))}
             </div>

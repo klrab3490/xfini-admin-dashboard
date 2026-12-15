@@ -131,8 +131,8 @@ export default function AccountsPage() {
                                 status === 'complete'
                                   ? 'default'
                                   : status === 'incomplete'
-                                  ? 'secondary'
-                                  : 'outline'
+                                    ? 'secondary'
+                                    : 'outline'
                               }
                             >
                               {status}

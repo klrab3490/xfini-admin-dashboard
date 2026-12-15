@@ -40,7 +40,9 @@ export default function SubscriptionManagementPage() {
   const [items, setItems] = useState<SubWithUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'expired' | 'cancelled'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'expired' | 'cancelled'>(
+    'all'
+  );
 
   const loadAll = useCallback(async () => {
     try {
@@ -76,9 +78,14 @@ export default function SubscriptionManagementPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/subscriptions" />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/subscriptions" />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Manage Subscriptions</h1>
               <p className="text-sm text-muted-foreground">
@@ -104,9 +111,7 @@ export default function SubscriptionManagementPage() {
           </div>
           <Select
             value={statusFilter}
-            onValueChange={(v) =>
-              setStatusFilter(v as 'all' | 'active' | 'expired' | 'cancelled')
-            }
+            onValueChange={(v) => setStatusFilter(v as 'all' | 'active' | 'expired' | 'cancelled')}
           >
             <SelectTrigger className="w-[160px]">
               <SelectValue />
@@ -166,17 +171,22 @@ export default function SubscriptionManagementPage() {
                               sub.status === 'active'
                                 ? 'default'
                                 : sub.status === 'expired'
-                                ? 'destructive'
-                                : 'secondary'
+                                  ? 'destructive'
+                                  : 'secondary'
                             }
                           >
                             {sub.status}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/subscriptions/detail/${sub.id}`} />}>
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            nativeButton={false}
+                            render={<Link href={`/subscriptions/detail/${sub.id}`} />}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))

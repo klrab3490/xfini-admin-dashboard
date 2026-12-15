@@ -11,10 +11,7 @@ export interface DeviceRestrictionUpdate {
 /**
  * Toggle device restriction for a user
  */
-export async function toggleDeviceRestriction(
-  userId: string,
-  enabled: boolean
-): Promise<void> {
+export async function toggleDeviceRestriction(userId: string, enabled: boolean): Promise<void> {
   try {
     const userRef = doc(db, 'users', userId);
     const userDoc = await getDoc(userRef);
@@ -25,7 +22,7 @@ export async function toggleDeviceRestriction(
 
     const updateData: Record<string, unknown> = {
       'deviceRestriction.enabled': enabled,
-      updatedAt: Timestamp.now()
+      updatedAt: Timestamp.now(),
     };
 
     // If disabling, clear the registered device
@@ -52,7 +49,7 @@ export async function registerUserDevice(userId: string): Promise<string> {
     await updateDoc(userRef, {
       'deviceRestriction.registeredDeviceId': deviceId,
       'deviceRestriction.registeredAt': Timestamp.now(),
-      updatedAt: Timestamp.now()
+      updatedAt: Timestamp.now(),
     });
 
     return deviceId;
@@ -86,7 +83,7 @@ export async function validateUserDevice(userId: string): Promise<{
       return {
         isValid: true,
         requiresRegistration: false,
-        restrictionEnabled: false
+        restrictionEnabled: false,
       };
     }
 
@@ -95,17 +92,19 @@ export async function validateUserDevice(userId: string): Promise<{
       return {
         isValid: false,
         requiresRegistration: true,
-        restrictionEnabled: true
+        restrictionEnabled: true,
       };
     }
 
     // Validate current device against registered device
-    const isCurrentDeviceValid = await validateDeviceFingerprint(deviceRestriction.registeredDeviceId);
+    const isCurrentDeviceValid = await validateDeviceFingerprint(
+      deviceRestriction.registeredDeviceId
+    );
 
     return {
       isValid: isCurrentDeviceValid,
       requiresRegistration: false,
-      restrictionEnabled: true
+      restrictionEnabled: true,
     };
   } catch (error) {
     console.error('Error validating device:', error);
@@ -123,7 +122,7 @@ export async function resetUserDevice(userId: string): Promise<void> {
     await updateDoc(userRef, {
       'deviceRestriction.registeredDeviceId': null,
       'deviceRestriction.registeredAt': null,
-      updatedAt: Timestamp.now()
+      updatedAt: Timestamp.now(),
     });
   } catch (error) {
     console.error('Error resetting device:', error);
@@ -154,10 +153,13 @@ export async function getDeviceRestrictionStatus(userId: string): Promise<{
     return {
       enabled: deviceRestriction?.enabled || false,
       hasRegisteredDevice: !!deviceRestriction?.registeredDeviceId,
-      registeredAt: deviceRestriction?.registeredAt instanceof Timestamp ?
-        deviceRestriction.registeredAt.toDate() :
-        deviceRestriction?.registeredAt ? new Date(deviceRestriction.registeredAt) : undefined,
-      deviceInfo: userData.deviceInfo
+      registeredAt:
+        deviceRestriction?.registeredAt instanceof Timestamp
+          ? deviceRestriction.registeredAt.toDate()
+          : deviceRestriction?.registeredAt
+            ? new Date(deviceRestriction.registeredAt)
+            : undefined,
+      deviceInfo: userData.deviceInfo,
     };
   } catch (error) {
     console.error('Error getting device restriction status:', error);
@@ -190,7 +192,7 @@ export async function bulkToggleDeviceRestriction(
         failed++;
         errors.push({
           userId,
-          error: error instanceof Error ? error.message : 'Unknown error'
+          error: error instanceof Error ? error.message : 'Unknown error',
         });
         console.error(`Error toggling device restriction for user ${userId}:`, error);
       }

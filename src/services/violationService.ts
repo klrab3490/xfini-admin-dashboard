@@ -13,15 +13,15 @@ import {
   deleteField,
   onSnapshot,
   QuerySnapshot,
-  DocumentData
+  DocumentData,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { 
-  ScreenshotViolation, 
-  ViolationReset, 
-  ViolationResetRequest, 
+import {
+  ScreenshotViolation,
+  ViolationReset,
+  ViolationResetRequest,
   ViolationSummary,
-  ViolationStatus
+  ViolationStatus,
 } from '../types/violations';
 import { getUserById } from './userService';
 
@@ -33,17 +33,14 @@ const VIOLATIONS_COLLECTION = 'screenshotViolations';
  */
 export const getAllViolations = async (): Promise<ViolationSummary[]> => {
   try {
-    const q = query(
-      collection(db, VIOLATIONS_COLLECTION),
-      orderBy('updatedAt', 'desc')
-    );
+    const q = query(collection(db, VIOLATIONS_COLLECTION), orderBy('updatedAt', 'desc'));
 
     const querySnapshot = await getDocs(q);
     const violations: ViolationSummary[] = [];
 
     for (const docSnapshot of querySnapshot.docs) {
       const data = docSnapshot.data() as ScreenshotViolation;
-      
+
       // Get user info if not cached
       if (!data.userEmail) {
         try {
@@ -58,10 +55,10 @@ export const getAllViolations = async (): Promise<ViolationSummary[]> => {
         }
       }
 
-      const status: ViolationStatus = data.violations.isBlocked 
-        ? 'BLOCKED' 
-        : data.violations.count > 0 
-          ? 'WARNING' 
+      const status: ViolationStatus = data.violations.isBlocked
+        ? 'BLOCKED'
+        : data.violations.count > 0
+          ? 'WARNING'
           : 'NONE';
 
       const violationSummary = {
@@ -70,17 +67,20 @@ export const getAllViolations = async (): Promise<ViolationSummary[]> => {
         userName: data.userName,
         count: data.violations.count,
         status,
-        firstWarning: data.violations.firstWarning instanceof Date 
-          ? data.violations.firstWarning 
-          : data.violations.firstWarning?.toDate(),
-        blockedAt: data.violations.blockedAt instanceof Date 
-          ? data.violations.blockedAt 
-          : data.violations.blockedAt?.toDate(),
-        lastReset: data.violations.lastReset instanceof Date 
-          ? data.violations.lastReset 
-          : data.violations.lastReset?.toDate(),
+        firstWarning:
+          data.violations.firstWarning instanceof Date
+            ? data.violations.firstWarning
+            : data.violations.firstWarning?.toDate(),
+        blockedAt:
+          data.violations.blockedAt instanceof Date
+            ? data.violations.blockedAt
+            : data.violations.blockedAt?.toDate(),
+        lastReset:
+          data.violations.lastReset instanceof Date
+            ? data.violations.lastReset
+            : data.violations.lastReset?.toDate(),
       };
-      
+
       violations.push(violationSummary);
     }
 
@@ -96,41 +96,39 @@ export const getAllViolations = async (): Promise<ViolationSummary[]> => {
  */
 export const getUserViolations = async (userId: string): Promise<ScreenshotViolation | null> => {
   try {
-    const q = query(
-      collection(db, VIOLATIONS_COLLECTION),
-      where('userId', '==', userId)
-    );
+    const q = query(collection(db, VIOLATIONS_COLLECTION), where('userId', '==', userId));
 
     const querySnapshot = await getDocs(q);
-    
+
     if (querySnapshot.empty) {
       return null;
     }
 
     const docSnapshot = querySnapshot.docs[0];
     const data = docSnapshot.data() as ScreenshotViolation;
-    
+
     return {
       id: docSnapshot.id,
       ...data,
       violations: {
         ...data.violations,
-        firstWarning: data.violations.firstWarning instanceof Date 
-          ? data.violations.firstWarning 
-          : data.violations.firstWarning?.toDate(),
-        blockedAt: data.violations.blockedAt instanceof Date 
-          ? data.violations.blockedAt 
-          : data.violations.blockedAt?.toDate(),
-        lastReset: data.violations.lastReset instanceof Date 
-          ? data.violations.lastReset 
-          : data.violations.lastReset?.toDate(),
-        resetHistory: data.violations.resetHistory.map(reset => ({
+        firstWarning:
+          data.violations.firstWarning instanceof Date
+            ? data.violations.firstWarning
+            : data.violations.firstWarning?.toDate(),
+        blockedAt:
+          data.violations.blockedAt instanceof Date
+            ? data.violations.blockedAt
+            : data.violations.blockedAt?.toDate(),
+        lastReset:
+          data.violations.lastReset instanceof Date
+            ? data.violations.lastReset
+            : data.violations.lastReset?.toDate(),
+        resetHistory: data.violations.resetHistory.map((reset) => ({
           ...reset,
-          resetAt: reset.resetAt instanceof Date 
-            ? reset.resetAt 
-            : reset.resetAt.toDate()
-        }))
-      }
+          resetAt: reset.resetAt instanceof Date ? reset.resetAt : reset.resetAt.toDate(),
+        })),
+      },
     };
   } catch (error) {
     console.error('Error fetching user violations:', error);
@@ -141,7 +139,10 @@ export const getUserViolations = async (userId: string): Promise<ScreenshotViola
 /**
  * Create or update a screenshot violation
  */
-export const recordViolation = async (userId: string, isSecondViolation: boolean = false): Promise<void> => {
+export const recordViolation = async (
+  userId: string,
+  isSecondViolation: boolean = false
+): Promise<void> => {
   try {
     const existingViolation = await getUserViolations(userId);
     const now = new Date();
@@ -149,10 +150,10 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
     if (existingViolation && existingViolation.id) {
       // Update existing violation
       const newCount = existingViolation.violations.count + 1;
-      
+
       // Handle case where user was reset (firstWarning was deleted)
       const needsFirstWarning = !existingViolation.violations.firstWarning;
-      
+
       // serverTimestamp() returns a FieldValue sentinel, which Firestore replaces server-side.
       // Cast through `any` to satisfy the strict Date | Timestamp typing on ScreenshotViolation.
       const updateData: Partial<ScreenshotViolation> = {
@@ -161,12 +162,15 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
           count: newCount,
           isBlocked: newCount >= 2,
           // Set firstWarning if it doesn't exist (user was reset)
-          firstWarning: needsFirstWarning ? Timestamp.fromDate(now) : existingViolation.violations.firstWarning,
-          blockedAt: newCount >= 2 && !existingViolation.violations.blockedAt 
-            ? Timestamp.fromDate(now) 
-            : existingViolation.violations.blockedAt
+          firstWarning: needsFirstWarning
+            ? Timestamp.fromDate(now)
+            : existingViolation.violations.firstWarning,
+          blockedAt:
+            newCount >= 2 && !existingViolation.violations.blockedAt
+              ? Timestamp.fromDate(now)
+              : existingViolation.violations.blockedAt,
         },
-        updatedAt: serverTimestamp() as unknown as Timestamp
+        updatedAt: serverTimestamp() as unknown as Timestamp,
       };
 
       console.log('🔄 Updating violation record:', { newCount, needsFirstWarning, userId });
@@ -174,7 +178,7 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
     } else {
       // Create new violation record
       const userInfo = await getUserById(userId);
-      
+
       const violationData: Omit<ScreenshotViolation, 'id'> = {
         userId,
         userEmail: userInfo?.email || 'Unknown',
@@ -184,10 +188,10 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
           isBlocked: isSecondViolation,
           firstWarning: Timestamp.fromDate(now),
           ...(isSecondViolation && { blockedAt: Timestamp.fromDate(now) }),
-          resetHistory: []
+          resetHistory: [],
         },
         createdAt: serverTimestamp() as unknown as Timestamp,
-        updatedAt: serverTimestamp() as unknown as Timestamp
+        updatedAt: serverTimestamp() as unknown as Timestamp,
       };
 
       await addDoc(collection(db, VIOLATIONS_COLLECTION), violationData);
@@ -202,26 +206,26 @@ export const recordViolation = async (userId: string, isSecondViolation: boolean
  * Reset screenshot violations for a user
  */
 export const resetUserViolations = async (
-  userId: string, 
+  userId: string,
   resetRequest: ViolationResetRequest,
   adminUserId: string
 ): Promise<void> => {
   try {
     const violation = await getUserViolations(userId);
-    
+
     if (!violation || !violation.id) {
       throw new Error('No violations found for this user');
     }
 
     // Get admin info
     const adminInfo = await getUserById(adminUserId);
-    
+
     const resetEntry: ViolationReset = {
       resetAt: Timestamp.fromDate(new Date()),
       resetBy: adminUserId,
       resetByEmail: adminInfo?.email || 'Unknown Admin',
       reason: resetRequest.reason || 'support_request', // Default reason
-      ...(resetRequest.notes && { notes: resetRequest.notes }) // Only include notes if defined
+      ...(resetRequest.notes && { notes: resetRequest.notes }), // Only include notes if defined
     };
 
     const updateData: Record<string, unknown> = {
@@ -230,7 +234,7 @@ export const resetUserViolations = async (
       'violations.lastReset': resetEntry.resetAt,
       'violations.resetHistory': [...violation.violations.resetHistory, resetEntry],
       'violations.resetAcknowledged': deleteField(), // Clear any previous acknowledgment
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
     };
 
     // Only delete fields if they exist
@@ -241,12 +245,12 @@ export const resetUserViolations = async (
       updateData['violations.blockedAt'] = deleteField();
     }
 
-    console.log('🔄 Resetting violations for user:', { 
-      userId, 
+    console.log('🔄 Resetting violations for user:', {
+      userId,
       adminId: adminUserId,
       currentCount: violation.violations.count,
       hasFirstWarning: !!violation.violations.firstWarning,
-      hasBlockedAt: !!violation.violations.blockedAt
+      hasBlockedAt: !!violation.violations.blockedAt,
     });
 
     await updateDoc(doc(db, VIOLATIONS_COLLECTION, violation.id), updateData);
@@ -259,10 +263,12 @@ export const resetUserViolations = async (
 /**
  * Check if user has been reset recently (for student app)
  */
-export const checkResetStatus = async (userId: string): Promise<{ hasBeenReset: boolean; resetAt?: Date }> => {
+export const checkResetStatus = async (
+  userId: string
+): Promise<{ hasBeenReset: boolean; resetAt?: Date }> => {
   try {
     const violation = await getUserViolations(userId);
-    
+
     if (!violation) {
       return { hasBeenReset: false };
     }
@@ -270,12 +276,14 @@ export const checkResetStatus = async (userId: string): Promise<{ hasBeenReset: 
     const lastReset = violation.violations.lastReset;
     // Normalize Firestore Timestamp -> Date for the public API.
     const resetAt = lastReset
-      ? (lastReset instanceof Timestamp ? lastReset.toDate() : lastReset)
+      ? lastReset instanceof Timestamp
+        ? lastReset.toDate()
+        : lastReset
       : undefined;
 
     return {
       hasBeenReset: !!lastReset && violation.violations.count === 0,
-      resetAt
+      resetAt,
     };
   } catch (error) {
     console.error('Error checking reset status:', error);
@@ -289,16 +297,16 @@ export const checkResetStatus = async (userId: string): Promise<{ hasBeenReset: 
 export const getViolationStats = async () => {
   try {
     const violations = await getAllViolations();
-    
+
     const stats = {
       total: violations.length,
-      warnings: violations.filter(v => v.status === 'WARNING').length,
-      blocked: violations.filter(v => v.status === 'BLOCKED').length,
-      recentResets: violations.filter(v => {
+      warnings: violations.filter((v) => v.status === 'WARNING').length,
+      blocked: violations.filter((v) => v.status === 'BLOCKED').length,
+      recentResets: violations.filter((v) => {
         if (!v.lastReset) return false;
         const daysSinceReset = (Date.now() - v.lastReset.getTime()) / (1000 * 60 * 60 * 24);
         return daysSinceReset <= 7;
-      }).length
+      }).length,
     };
 
     return stats;
@@ -352,21 +360,18 @@ export const listenToViolations = (
   onError: (error: Error) => void
 ): (() => void) => {
   try {
-    const q = query(
-      collection(db, VIOLATIONS_COLLECTION),
-      orderBy('updatedAt', 'desc')
-    );
+    const q = query(collection(db, VIOLATIONS_COLLECTION), orderBy('updatedAt', 'desc'));
 
     const unsubscribe = onSnapshot(
       q,
       async (snapshot: QuerySnapshot<DocumentData>) => {
         console.log('🔄 Real-time violations update received:', snapshot.size, 'documents');
-        
+
         const violations: ViolationSummary[] = [];
 
         for (const docSnapshot of snapshot.docs) {
           const data = docSnapshot.data() as ScreenshotViolation;
-          
+
           // Get user info if not cached
           if (!data.userEmail) {
             try {
@@ -381,10 +386,10 @@ export const listenToViolations = (
             }
           }
 
-          const status: ViolationStatus = data.violations.isBlocked 
-            ? 'BLOCKED' 
-            : data.violations.count > 0 
-              ? 'WARNING' 
+          const status: ViolationStatus = data.violations.isBlocked
+            ? 'BLOCKED'
+            : data.violations.count > 0
+              ? 'WARNING'
               : 'NONE';
 
           const violationSummary = {
@@ -393,17 +398,20 @@ export const listenToViolations = (
             userName: data.userName,
             count: data.violations.count,
             status,
-            firstWarning: data.violations.firstWarning instanceof Date 
-              ? data.violations.firstWarning 
-              : data.violations.firstWarning?.toDate(),
-            blockedAt: data.violations.blockedAt instanceof Date 
-              ? data.violations.blockedAt 
-              : data.violations.blockedAt?.toDate(),
-            lastReset: data.violations.lastReset instanceof Date 
-              ? data.violations.lastReset 
-              : data.violations.lastReset?.toDate(),
+            firstWarning:
+              data.violations.firstWarning instanceof Date
+                ? data.violations.firstWarning
+                : data.violations.firstWarning?.toDate(),
+            blockedAt:
+              data.violations.blockedAt instanceof Date
+                ? data.violations.blockedAt
+                : data.violations.blockedAt?.toDate(),
+            lastReset:
+              data.violations.lastReset instanceof Date
+                ? data.violations.lastReset
+                : data.violations.lastReset?.toDate(),
           };
-          
+
           violations.push(violationSummary);
         }
 

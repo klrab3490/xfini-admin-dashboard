@@ -57,9 +57,14 @@ export default function SubscriptionDetailPage() {
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/subscriptions/manage" />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/subscriptions/manage" />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <h1 className="text-2xl font-bold tracking-tight">Subscription Detail</h1>
           </div>
           {sub?.status === 'active' && (

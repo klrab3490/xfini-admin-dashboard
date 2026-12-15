@@ -52,8 +52,8 @@ export default function CreateUserPage() {
       <div className="mx-auto max-w-xl space-y-6">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/users" />}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <h1 className="text-2xl font-bold tracking-tight">Create User</h1>
         </div>
 
@@ -95,10 +95,7 @@ export default function CreateUserPage() {
               </div>
               <div className="space-y-2">
                 <Label>Role</Label>
-                <Select
-                  value={role}
-                  onValueChange={(v) => setRole(v as 'student' | 'admin')}
-                >
+                <Select value={role} onValueChange={(v) => setRole(v as 'student' | 'admin')}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -109,7 +106,9 @@ export default function CreateUserPage() {
                 </Select>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" nativeButton={false} render={<Link href="/users" />}>Cancel</Button>
+                <Button variant="outline" nativeButton={false} render={<Link href="/users" />}>
+                  Cancel
+                </Button>
                 <Button type="submit" disabled={submitting}>
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Create User

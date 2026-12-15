@@ -35,18 +35,12 @@ export default function AdminChatPage() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    const q = query(
-      collection(db, 'messages'),
-      orderBy('timestamp', 'desc'),
-      limit(50)
-    );
+    const q = query(collection(db, 'messages'), orderBy('timestamp', 'desc'), limit(50));
     const unsub = onSnapshot(
       q,
       (snap) => {
         setMessages(
-          snap.docs
-            .map((d) => ({ id: d.id, ...(d.data() as Omit<ChatMessage, 'id'>) }))
-            .reverse()
+          snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ChatMessage, 'id'>) })).reverse()
         );
       },
       (err) => {
@@ -82,9 +76,7 @@ export default function AdminChatPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Admin Chat</h1>
-          <p className="text-sm text-muted-foreground">
-            Real-time student & admin message stream.
-          </p>
+          <p className="text-sm text-muted-foreground">Real-time student & admin message stream.</p>
         </div>
 
         <Card className="flex h-[600px] flex-col">
@@ -97,9 +89,7 @@ export default function AdminChatPage() {
           <CardContent className="flex flex-1 flex-col overflow-hidden p-0">
             <ScrollArea className="flex-1 p-4">
               {messages.length === 0 ? (
-                <p className="py-12 text-center text-sm text-muted-foreground">
-                  No messages yet.
-                </p>
+                <p className="py-12 text-center text-sm text-muted-foreground">No messages yet.</p>
               ) : (
                 <div className="space-y-3">
                   {messages.map((m) => {
@@ -114,9 +104,7 @@ export default function AdminChatPage() {
                         </span>
                         <div
                           className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
-                            isMe
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted text-foreground'
+                            isMe ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
                           }`}
                         >
                           {m.text || m.content || ''}

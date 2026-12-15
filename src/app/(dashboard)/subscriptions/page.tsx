@@ -66,9 +66,9 @@ export default function SubscriptionDashboardPage() {
               Refresh
             </Button>
             <Button size="sm" nativeButton={false} render={<Link href="/subscriptions/manage" />}>
-                Manage All
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+              Manage All
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
           </div>
         </div>
 

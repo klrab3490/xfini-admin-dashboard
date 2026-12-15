@@ -1,31 +1,23 @@
-import { 
-  doc, 
-  deleteDoc, 
-  collection, 
-  query, 
-  where, 
-  getDocs,
-  updateDoc
-} from 'firebase/firestore';
+import { doc, deleteDoc, collection, query, where, getDocs, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { deleteObject, ref } from 'firebase/storage';
 import { storage } from '../firebase/config';
 
 // Delete a message from any collection (community, past questions, etc.)
 export const deleteMessage = async (
-  messageId: string, 
+  messageId: string,
   collectionName: 'communityChat' | 'pastQuestions' | 'messages'
 ): Promise<{ success: boolean; error?: string }> => {
   try {
     // Delete the message document
     await deleteDoc(doc(db, collectionName, messageId));
-    
+
     return { success: true };
   } catch (error) {
     console.error(`Error deleting message from ${collectionName}:`, error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -45,13 +37,13 @@ export const deleteMessageAttachments = async (
         // Continue with other attachments even if one fails
       }
     }
-    
+
     return { success: true };
   } catch (error) {
     console.error('Error deleting message attachments:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -73,36 +65,33 @@ export const getUserMessageActivity = async (
   error?: string;
 }> => {
   try {
-    const q = query(
-      collection(db, collectionName),
-      where('senderId', '==', userId)
-    );
-    
+    const q = query(collection(db, collectionName), where('senderId', '==', userId));
+
     const snapshot = await getDocs(q);
     const messages: ModerationMessage[] = [];
-    
+
     snapshot.forEach((doc) => {
       const data = doc.data();
       messages.push({
         id: doc.id,
         ...data,
-        timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(data.timestamp)
+        timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(data.timestamp),
       });
     });
-    
+
     // Sort by timestamp (newest first)
     messages.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-    
+
     return {
       success: true,
       messages,
-      totalCount: messages.length
+      totalCount: messages.length,
     };
   } catch (error) {
     console.error(`Error fetching user message activity from ${collectionName}:`, error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -116,15 +105,15 @@ export const blockUserFromMessaging = async (
     await updateDoc(userRef, {
       isBlockedFromMessaging: true,
       blockedAt: new Date(),
-      blockedReason: 'Inappropriate content violation'
+      blockedReason: 'Inappropriate content violation',
     });
-    
+
     return { success: true };
   } catch (error) {
     console.error('Error blocking user from messaging:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -137,15 +126,15 @@ export const unblockUserFromMessaging = async (
     const userRef = doc(db, 'users', userId);
     await updateDoc(userRef, {
       isBlockedFromMessaging: false,
-      unblockedAt: new Date()
+      unblockedAt: new Date(),
     });
-    
+
     return { success: true };
   } catch (error) {
     console.error('Error unblocking user from messaging:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -168,31 +157,31 @@ export const searchMessagesForModeration = async (
       where('text', '>=', searchTerm),
       where('text', '<=', searchTerm + '\uf8ff')
     );
-    
+
     const snapshot = await getDocs(q);
     const messages: ModerationMessage[] = [];
-    
+
     snapshot.forEach((doc) => {
       const data = doc.data();
       messages.push({
         id: doc.id,
         ...data,
-        timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(data.timestamp)
+        timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(data.timestamp),
       });
     });
-    
+
     // Sort by timestamp (newest first)
     messages.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-    
+
     return {
       success: true,
-      messages: messages.slice(0, limit)
+      messages: messages.slice(0, limit),
     };
   } catch (error) {
     console.error(`Error searching messages in ${collectionName}:`, error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -210,7 +199,7 @@ export const getMessageStatistics = async (): Promise<{
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const thisWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    
+
     // Get past questions stats
     const pastQuestionsSnapshot = await getDocs(collection(db, 'pastQuestions'));
     const pastQuestionsToday = await getDocs(
@@ -219,7 +208,7 @@ export const getMessageStatistics = async (): Promise<{
     const pastQuestionsThisWeek = await getDocs(
       query(collection(db, 'pastQuestions'), where('timestamp', '>=', thisWeek))
     );
-    
+
     // Get community chat stats
     const communityChatSnapshot = await getDocs(collection(db, 'communityChat'));
     const communityChatToday = await getDocs(
@@ -228,27 +217,27 @@ export const getMessageStatistics = async (): Promise<{
     const communityChatThisWeek = await getDocs(
       query(collection(db, 'communityChat'), where('timestamp', '>=', thisWeek))
     );
-    
+
     return {
       success: true,
       stats: {
         pastQuestions: {
           total: pastQuestionsSnapshot.size,
           today: pastQuestionsToday.size,
-          thisWeek: pastQuestionsThisWeek.size
+          thisWeek: pastQuestionsThisWeek.size,
         },
         communityChat: {
           total: communityChatSnapshot.size,
           today: communityChatToday.size,
-          thisWeek: communityChatThisWeek.size
-        }
-      }
+          thisWeek: communityChatThisWeek.size,
+        },
+      },
     };
   } catch (error) {
     console.error('Error getting message statistics:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };

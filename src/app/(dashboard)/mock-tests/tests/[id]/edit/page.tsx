@@ -69,9 +69,14 @@ export default function EditMockTestPage() {
     <ProtectedRoute requiredRole="admin">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/mock-tests/tests/${testId}`} />}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            nativeButton={false}
+            render={<Link href={`/mock-tests/tests/${testId}`} />}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <h1 className="text-2xl font-bold tracking-tight">Edit Mock Test</h1>
         </div>
 
@@ -95,11 +100,7 @@ export default function EditMockTestPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tag">Tag</Label>
-                  <Input
-                    id="tag"
-                    value={tag}
-                    onChange={(e) => setTag(e.target.value)}
-                  />
+                  <Input id="tag" value={tag} onChange={(e) => setTag(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="desc">Description</Label>
@@ -134,7 +135,13 @@ export default function EditMockTestPage() {
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
-                  <Button variant="outline" nativeButton={false} render={<Link href={`/mock-tests/tests/${testId}`} />}>Cancel</Button>
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link href={`/mock-tests/tests/${testId}`} />}
+                  >
+                    Cancel
+                  </Button>
                   <Button type="submit" disabled={saving}>
                     {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Save Changes

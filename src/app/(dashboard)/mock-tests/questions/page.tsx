@@ -45,11 +45,7 @@ export default function QuestionBankPage() {
 
   const filtered = questions.filter((q) => {
     const s = search.toLowerCase();
-    return (
-      !s ||
-      q.stem.toLowerCase().includes(s) ||
-      q.domain.toLowerCase().includes(s)
-    );
+    return !s || q.stem.toLowerCase().includes(s) || q.domain.toLowerCase().includes(s);
   });
 
   return (
@@ -57,9 +53,14 @@ export default function QuestionBankPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/mock-tests" />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/mock-tests" />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Question Bank</h1>
               <p className="text-sm text-muted-foreground">
@@ -72,10 +73,14 @@ export default function QuestionBankPage() {
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
-            <Button size="sm" nativeButton={false} render={<Link href="/mock-tests/questions/new" />}>
-                <Plus className="mr-2 h-4 w-4" />
-                New Question
-              </Button>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/mock-tests/questions/new" />}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              New Question
+            </Button>
           </div>
         </div>
 
@@ -117,9 +122,7 @@ export default function QuestionBankPage() {
                   ) : (
                     filtered.map((q) => (
                       <TableRow key={q.id}>
-                        <TableCell className="max-w-md truncate font-medium">
-                          {q.stem}
-                        </TableCell>
+                        <TableCell className="max-w-md truncate font-medium">{q.stem}</TableCell>
                         <TableCell>{q.domain}</TableCell>
                         <TableCell>
                           <Badge variant="outline">{q.difficulty}</Badge>
@@ -130,9 +133,14 @@ export default function QuestionBankPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/mock-tests/questions/${q.id}/edit`} />}>
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            nativeButton={false}
+                            render={<Link href={`/mock-tests/questions/${q.id}/edit`} />}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))

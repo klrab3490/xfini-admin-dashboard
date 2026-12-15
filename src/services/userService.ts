@@ -1,17 +1,17 @@
-import { 
-  collection, 
-  doc, 
-  getDoc, 
-  getDocs, 
-  updateDoc, 
-  query, 
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  query,
   where,
   orderBy,
   Timestamp,
   DocumentSnapshot,
   setDoc,
   addDoc,
-  limit
+  limit,
 } from 'firebase/firestore';
 import type { SnapshotOptions } from 'firebase/firestore';
 import { db } from '../firebase/config';
@@ -59,7 +59,7 @@ const userConverter = {
       role: user.role,
       assignedModules: user.assignedModules || [],
       assignedCourseIds: user.assignedCourseIds || [],
-      updatedAt: Timestamp.fromDate(user.updatedAt)
+      updatedAt: Timestamp.fromDate(user.updatedAt),
     };
 
     if (user.lastLogin) {
@@ -83,7 +83,9 @@ const userConverter = {
       result.deviceRestriction = {
         enabled: user.deviceRestriction.enabled,
         registeredDeviceId: user.deviceRestriction.registeredDeviceId,
-        registeredAt: user.deviceRestriction.registeredAt ? Timestamp.fromDate(user.deviceRestriction.registeredAt) : undefined
+        registeredAt: user.deviceRestriction.registeredAt
+          ? Timestamp.fromDate(user.deviceRestriction.registeredAt)
+          : undefined,
       };
     }
 
@@ -92,7 +94,7 @@ const userConverter = {
   fromFirestore: (snapshot: DocumentSnapshot, options: SnapshotOptions) => {
     const data = snapshot.data(options);
     if (!data) return {} as UserDetails;
-    
+
     const result: UserDetails = {
       uid: snapshot.id,
       email: data.email,
@@ -101,12 +103,13 @@ const userConverter = {
       assignedModules: data.assignedModules || [],
       assignedCourseIds: data.assignedCourseIds || [],
       createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date(),
-      updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : new Date()
+      updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : new Date(),
     };
 
     if (data.lastLogin) {
       console.log(`Converting Firestore timestamp to lastLogin date: ${data.lastLogin}`);
-      result.lastLogin = data.lastLogin instanceof Timestamp ? data.lastLogin.toDate() : new Date(data.lastLogin);
+      result.lastLogin =
+        data.lastLogin instanceof Timestamp ? data.lastLogin.toDate() : new Date(data.lastLogin);
     }
 
     if (data.lastLoginIp) {
@@ -121,9 +124,12 @@ const userConverter = {
       result.deviceRestriction = {
         enabled: data.deviceRestriction.enabled || false,
         registeredDeviceId: data.deviceRestriction.registeredDeviceId,
-        registeredAt: data.deviceRestriction.registeredAt instanceof Timestamp ? 
-          data.deviceRestriction.registeredAt.toDate() : 
-          data.deviceRestriction.registeredAt ? new Date(data.deviceRestriction.registeredAt) : undefined
+        registeredAt:
+          data.deviceRestriction.registeredAt instanceof Timestamp
+            ? data.deviceRestriction.registeredAt.toDate()
+            : data.deviceRestriction.registeredAt
+              ? new Date(data.deviceRestriction.registeredAt)
+              : undefined,
       };
     }
 
@@ -136,7 +142,7 @@ const userConverter = {
     }
 
     return result;
-  }
+  },
 };
 
 // Firestore converter for Progress
@@ -149,7 +155,7 @@ const progressConverter = {
       completed: progress.completed,
       lastAccessedAt: Timestamp.fromDate(progress.lastAccessedAt),
       createdAt: Timestamp.fromDate(progress.createdAt),
-      updatedAt: Timestamp.fromDate(progress.updatedAt)
+      updatedAt: Timestamp.fromDate(progress.updatedAt),
     };
 
     if (progress.completedAt) {
@@ -161,7 +167,7 @@ const progressConverter = {
   fromFirestore: (snapshot: DocumentSnapshot, options: SnapshotOptions) => {
     const data = snapshot.data(options);
     if (!data) return {} as Progress;
-    
+
     const result: Progress = {
       id: snapshot.id,
       userId: data.userId,
@@ -170,7 +176,7 @@ const progressConverter = {
       completed: data.completed,
       lastAccessedAt: data.lastAccessedAt.toDate(),
       createdAt: data.createdAt.toDate(),
-      updatedAt: data.updatedAt.toDate()
+      updatedAt: data.updatedAt.toDate(),
     };
 
     if (data.completedAt) {
@@ -178,7 +184,7 @@ const progressConverter = {
     }
 
     return result;
-  }
+  },
 };
 
 // Get all users
@@ -187,7 +193,7 @@ export const getUsers = async (): Promise<UserDetails[]> => {
     const usersRef = collection(db, 'users').withConverter(userConverter);
     const q = query(usersRef, orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
-    
+
     return querySnapshot.docs.map((doc) => doc.data() as UserDetails);
   } catch (error) {
     console.error('Error getting users:', error);
@@ -201,7 +207,7 @@ export const getUsersByRole = async (role: 'admin' | 'student'): Promise<UserDet
     const usersRef = collection(db, 'users').withConverter(userConverter);
     const q = query(usersRef, where('role', '==', role), orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
-    
+
     return querySnapshot.docs.map((doc) => doc.data() as UserDetails);
   } catch (error) {
     console.error(`Error getting ${role}s:`, error);
@@ -214,11 +220,11 @@ export const getUserById = async (userId: string): Promise<UserDetails | null> =
   try {
     const userRef = doc(db, 'users', userId).withConverter(userConverter);
     const userSnap = await getDoc(userRef);
-    
+
     if (userSnap.exists()) {
       return userSnap.data() as UserDetails;
     }
-    
+
     return null;
   } catch (error) {
     console.error('Error getting user by ID:', error);
@@ -227,13 +233,16 @@ export const getUserById = async (userId: string): Promise<UserDetails | null> =
 };
 
 // Update user details
-export const updateUser = async (userId: string, userData: Partial<Omit<UserDetails, 'uid' | 'createdAt' | 'updatedAt'>>): Promise<void> => {
+export const updateUser = async (
+  userId: string,
+  userData: Partial<Omit<UserDetails, 'uid' | 'createdAt' | 'updatedAt'>>
+): Promise<void> => {
   try {
     const userRef = doc(db, 'users', userId);
-    
+
     await updateDoc(userRef, {
       ...userData,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
   } catch (error) {
     console.error('Error updating user:', error);
@@ -245,10 +254,10 @@ export const updateUser = async (userId: string, userData: Partial<Omit<UserDeta
 export const assignModulesToUser = async (userId: string, moduleIds: string[]): Promise<void> => {
   try {
     const userRef = doc(db, 'users', userId);
-    
+
     await updateDoc(userRef, {
       assignedModules: moduleIds,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
   } catch (error) {
     console.error('Error assigning modules to user:', error);
@@ -262,7 +271,7 @@ export const getUserProgress = async (userId: string): Promise<Progress[]> => {
     const progressRef = collection(db, `users/${userId}/progress`).withConverter(progressConverter);
     const q = query(progressRef, orderBy('updatedAt', 'desc'));
     const querySnapshot = await getDocs(q);
-    
+
     return querySnapshot.docs.map((doc) => doc.data() as Progress);
   } catch (error) {
     console.error('Error getting user progress:', error);
@@ -271,15 +280,20 @@ export const getUserProgress = async (userId: string): Promise<Progress[]> => {
 };
 
 // Get user progress for a specific module
-export const getUserModuleProgress = async (userId: string, moduleId: string): Promise<Progress | null> => {
+export const getUserModuleProgress = async (
+  userId: string,
+  moduleId: string
+): Promise<Progress | null> => {
   try {
-    const progressRef = doc(db, `users/${userId}/progress`, moduleId).withConverter(progressConverter);
+    const progressRef = doc(db, `users/${userId}/progress`, moduleId).withConverter(
+      progressConverter
+    );
     const progressSnap = await getDoc(progressRef);
-    
+
     if (progressSnap.exists()) {
       return progressSnap.data() as Progress;
     }
-    
+
     return null;
   } catch (error) {
     console.error('Error getting user module progress:', error);
@@ -288,10 +302,15 @@ export const getUserModuleProgress = async (userId: string, moduleId: string): P
 };
 
 // Update user progress
-export const updateUserProgress = async (userId: string, moduleId: string, courseId: string, completed: boolean): Promise<void> => {
+export const updateUserProgress = async (
+  userId: string,
+  moduleId: string,
+  courseId: string,
+  completed: boolean
+): Promise<void> => {
   try {
     const progressRef = doc(db, `users/${userId}/progress`, moduleId);
-    
+
     const now = new Date();
     const progressData: Omit<Progress, 'id'> = {
       userId,
@@ -300,22 +319,22 @@ export const updateUserProgress = async (userId: string, moduleId: string, cours
       completed,
       lastAccessedAt: now,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     };
-    
+
     if (completed) {
       progressData.completedAt = now;
     }
-    
+
     const progressSnap = await getDoc(progressRef);
-    
+
     if (progressSnap.exists()) {
       // Update existing progress
       await updateDoc(progressRef, {
         completed,
         lastAccessedAt: now,
         updatedAt: now,
-        ...(completed ? { completedAt: now } : {})
+        ...(completed ? { completedAt: now } : {}),
       });
     } else {
       // Create new progress
@@ -328,30 +347,34 @@ export const updateUserProgress = async (userId: string, moduleId: string, cours
 };
 
 // Log user login
-export const logUserLogin = async (userId: string, ipAddress: string, deviceInfo: string): Promise<void> => {
+export const logUserLogin = async (
+  userId: string,
+  ipAddress: string,
+  deviceInfo: string
+): Promise<void> => {
   try {
     console.log(`Logging user login: userId=${userId}, ipAddress=${ipAddress}`);
     const logRef = collection(db, 'login_logs');
-    
+
     const now = new Date();
     const timestamp = Timestamp.fromDate(now);
-    
+
     await addDoc(logRef, {
       userId,
       ipAddress,
       deviceInfo,
-      timestamp
+      timestamp,
     });
-    
+
     // Update user's last login info
     const userRef = doc(db, 'users', userId);
-    
+
     console.log(`Updating user lastLogin to: ${now.toString()}`);
     await updateDoc(userRef, {
       lastLogin: timestamp,
       lastLoginIp: ipAddress,
       deviceInfo,
-      updatedAt: timestamp
+      updatedAt: timestamp,
     });
     console.log('User lastLogin successfully updated');
   } catch (error) {
@@ -371,7 +394,7 @@ export const getUserLoginLogs = async (userId: string): Promise<LoginLog[]> => {
     const logsRef = collection(db, 'login_logs');
     const q = query(logsRef, where('userId', '==', userId), orderBy('timestamp', 'desc'));
     const querySnapshot = await getDocs(q);
-    
+
     return querySnapshot.docs.map((doc) => {
       const data = doc.data();
       return {
@@ -379,7 +402,7 @@ export const getUserLoginLogs = async (userId: string): Promise<LoginLog[]> => {
         userId: data.userId,
         ipAddress: data.ipAddress,
         deviceInfo: data.deviceInfo,
-        timestamp: data.timestamp.toDate()
+        timestamp: data.timestamp.toDate(),
       };
     });
   } catch (error) {
@@ -394,7 +417,7 @@ export const getAllLoginLogs = async (limitCount = 100): Promise<LoginLog[]> => 
     const logsRef = collection(db, 'login_logs');
     const q = query(logsRef, orderBy('timestamp', 'desc'), limit(limitCount));
     const querySnapshot = await getDocs(q);
-    
+
     return querySnapshot.docs.map((doc) => {
       const data = doc.data();
       return {
@@ -402,11 +425,11 @@ export const getAllLoginLogs = async (limitCount = 100): Promise<LoginLog[]> => 
         userId: data.userId,
         ipAddress: data.ipAddress,
         deviceInfo: data.deviceInfo,
-        timestamp: data.timestamp.toDate()
+        timestamp: data.timestamp.toDate(),
       };
     });
   } catch (error) {
     console.error('Error getting all login logs:', error);
     throw error;
   }
-}; 
+};

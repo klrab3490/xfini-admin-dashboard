@@ -9,24 +9,37 @@
  */
 
 import {
-  collection, doc, getDocs, getDoc, query, where, orderBy,
-  limit, startAfter, onSnapshot,
-  type DocumentSnapshot, type QueryConstraint,
+  collection,
+  doc,
+  getDocs,
+  getDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  startAfter,
+  onSnapshot,
+  type DocumentSnapshot,
+  type QueryConstraint,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../firebase/config';
 import type {
-  Question, QuestionStatus, QuestionDifficulty,
-  MockTest, TestStatus,
-  Attempt, AttemptStatus,
+  Question,
+  QuestionStatus,
+  QuestionDifficulty,
+  MockTest,
+  TestStatus,
+  Attempt,
+  AttemptStatus,
   Cohort,
   QuestionReport,
   CreateQuestionRequest,
   UpdateQuestionRequest,
-  BulkImportQuestionsRequest, BulkImportQuestionsResponse,
+  BulkImportQuestionsRequest,
+  BulkImportQuestionsResponse,
   VoidAttemptRequest,
 } from '../types/mockTest';
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // QUESTIONS — Direct Firestore Reads
@@ -72,19 +85,23 @@ export async function getQuestions(filters: QuestionFilters = {}): Promise<{
   const q = query(collection(db, 'questions'), ...constraints);
   const snap = await getDocs(q);
 
-  const questions: Question[] = snap.docs.map(d => ({
-    id: d.id,
-    ...d.data(),
-  } as Question));
+  const questions: Question[] = snap.docs.map(
+    (d) =>
+      ({
+        id: d.id,
+        ...d.data(),
+      }) as Question
+  );
 
   // Client-side search filter (Firestore doesn't support text search natively)
   let filtered = questions;
   if (filters.searchQuery) {
     const lower = filters.searchQuery.toLowerCase();
-    filtered = questions.filter(q =>
-      q.stem.toLowerCase().includes(lower) ||
-      q.tags.some(t => t.toLowerCase().includes(lower)) ||
-      q.domain.toLowerCase().includes(lower)
+    filtered = questions.filter(
+      (q) =>
+        q.stem.toLowerCase().includes(lower) ||
+        q.tags.some((t) => t.toLowerCase().includes(lower)) ||
+        q.domain.toLowerCase().includes(lower)
     );
   }
 
@@ -110,13 +127,12 @@ export async function getQuestionDomains(): Promise<string[]> {
   const q = query(collection(db, 'questions'), where('status', '==', 'published'));
   const snap = await getDocs(q);
   const domains = new Set<string>();
-  snap.forEach(d => {
+  snap.forEach((d) => {
     const domain = d.data().domain;
     if (domain) domains.add(domain);
   });
   return Array.from(domains).sort();
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // QUESTIONS — Cloud Function Mutations
@@ -157,7 +173,6 @@ export async function bulkImportQuestions(data: BulkImportQuestionsRequest) {
   return result.data as BulkImportQuestionsResponse;
 }
 
-
 // ═══════════════════════════════════════════════════════════════════════════
 // TESTS — Direct Firestore Reads
 // ═══════════════════════════════════════════════════════════════════════════
@@ -190,18 +205,22 @@ export async function getTests(filters: TestFilters = {}): Promise<{
   const q = query(collection(db, 'tests'), ...constraints);
   const snap = await getDocs(q);
 
-  const tests: MockTest[] = snap.docs.map(d => ({
-    id: d.id,
-    ...d.data(),
-  } as MockTest));
+  const tests: MockTest[] = snap.docs.map(
+    (d) =>
+      ({
+        id: d.id,
+        ...d.data(),
+      }) as MockTest
+  );
 
   let filtered = tests;
   if (filters.searchQuery) {
     const lower = filters.searchQuery.toLowerCase();
-    filtered = tests.filter(t =>
-      t.title.toLowerCase().includes(lower) ||
-      t.description?.toLowerCase().includes(lower) ||
-      t.tag?.toLowerCase().includes(lower)
+    filtered = tests.filter(
+      (t) =>
+        t.title.toLowerCase().includes(lower) ||
+        t.description?.toLowerCase().includes(lower) ||
+        t.tag?.toLowerCase().includes(lower)
     );
   }
 
@@ -264,7 +283,6 @@ export async function updateTestDraft(testId: string, data: Partial<MockTest>): 
   });
 }
 
-
 // ═══════════════════════════════════════════════════════════════════════════
 // TESTS — Cloud Function Mutations
 // ═══════════════════════════════════════════════════════════════════════════
@@ -285,7 +303,6 @@ export async function unpublishTest(testId: string) {
   const result = await fn({ testId });
   return result.data as { testId: string; unpublished: boolean };
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ATTEMPTS — Direct Firestore Reads (Admin)
@@ -326,10 +343,13 @@ export async function getAttempts(filters: AttemptFilters = {}): Promise<{
   const q = query(collection(db, 'attempts'), ...constraints);
   const snap = await getDocs(q);
 
-  const attempts: Attempt[] = snap.docs.map(d => ({
-    id: d.id,
-    ...d.data(),
-  } as Attempt));
+  const attempts: Attempt[] = snap.docs.map(
+    (d) =>
+      ({
+        id: d.id,
+        ...d.data(),
+      }) as Attempt
+  );
 
   return {
     attempts,
@@ -350,7 +370,7 @@ export async function getTestAttemptStats(testId: string) {
   const q = query(
     collection(db, 'attempts'),
     where('testId', '==', testId),
-    where('status', 'in', ['submitted', 'auto_submitted']),
+    where('status', 'in', ['submitted', 'auto_submitted'])
   );
   const snap = await getDocs(q);
 
@@ -358,7 +378,7 @@ export async function getTestAttemptStats(testId: string) {
   let passed = 0;
   const scores: number[] = [];
 
-  snap.forEach(d => {
+  snap.forEach((d) => {
     const data = d.data();
     if (data.score) {
       totalPercent += data.score.percent;
@@ -375,7 +395,6 @@ export async function getTestAttemptStats(testId: string) {
   };
 }
 
-
 // ═══════════════════════════════════════════════════════════════════════════
 // ATTEMPTS — Cloud Function Mutations
 // ═══════════════════════════════════════════════════════════════════════════
@@ -386,16 +405,14 @@ export async function voidAttempt(data: VoidAttemptRequest) {
   return result.data as { attemptId: string; voided: boolean; alreadyVoided?: boolean };
 }
 
-
 // ═══════════════════════════════════════════════════════════════════════════
 // COHORTS — Direct Firestore Reads/Writes
 // ═══════════════════════════════════════════════════════════════════════════
 
 export async function getCohorts(): Promise<Cohort[]> {
   const snap = await getDocs(collection(db, 'cohorts'));
-  return snap.docs.map(d => ({ id: d.id, ...d.data() } as Cohort));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Cohort);
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // QUESTION REPORTS — Direct Firestore Reads
@@ -404,9 +421,8 @@ export async function getCohorts(): Promise<Cohort[]> {
 export async function getQuestionReports(): Promise<QuestionReport[]> {
   const q = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));
   const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...d.data() } as QuestionReport));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as QuestionReport);
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // REAL-TIME LISTENERS
@@ -415,10 +431,7 @@ export async function getQuestionReports(): Promise<QuestionReport[]> {
 /**
  * Listen to a test's attempts in real-time (useful for live analytics).
  */
-export function onTestAttemptsSnapshot(
-  testId: string,
-  callback: (attempts: Attempt[]) => void
-) {
+export function onTestAttemptsSnapshot(testId: string, callback: (attempts: Attempt[]) => void) {
   const q = query(
     collection(db, 'attempts'),
     where('testId', '==', testId),
@@ -426,10 +439,13 @@ export function onTestAttemptsSnapshot(
   );
 
   return onSnapshot(q, (snap) => {
-    const attempts: Attempt[] = snap.docs.map(d => ({
-      id: d.id,
-      ...d.data(),
-    } as Attempt));
+    const attempts: Attempt[] = snap.docs.map(
+      (d) =>
+        ({
+          id: d.id,
+          ...d.data(),
+        }) as Attempt
+    );
     callback(attempts);
   });
 }

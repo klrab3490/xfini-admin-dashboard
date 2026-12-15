@@ -11,7 +11,7 @@ import { Timestamp } from 'firebase/firestore';
 // ── Questions ─────────────────────────────────────────────────────────────
 
 export interface QuestionOption {
-  id: string;        // e.g. "A", "B", "C", "D"
+  id: string; // e.g. "A", "B", "C", "D"
   text: string;
 }
 
@@ -62,7 +62,6 @@ export interface QuestionReview {
   rationale: string | null;
   distractorNotes: Record<string, string> | null;
 }
-
 
 // ── Tests ─────────────────────────────────────────────────────────────────
 
@@ -116,7 +115,6 @@ export interface MockTest {
   updatedAt: Timestamp;
 }
 
-
 // ── Attempts ──────────────────────────────────────────────────────────────
 
 export type AttemptStatus = 'in_progress' | 'submitted' | 'auto_submitted' | 'voided';
@@ -157,7 +155,6 @@ export interface Attempt {
   createdAt: Timestamp;
 }
 
-
 // ── Answers (subcollection of attempts) ───────────────────────────────────
 
 export interface Answer {
@@ -167,7 +164,6 @@ export interface Answer {
   flagged: boolean;
 }
 
-
 // ── Cohorts ───────────────────────────────────────────────────────────────
 
 export interface Cohort {
@@ -175,7 +171,6 @@ export interface Cohort {
   name: string;
   memberIds: string[];
 }
-
 
 // ── Question Reports ──────────────────────────────────────────────────────
 
@@ -187,7 +182,6 @@ export interface QuestionReport {
   reason: string;
   createdAt: Timestamp;
 }
-
 
 // ── Cloud Function Request/Response Types ─────────────────────────────────
 

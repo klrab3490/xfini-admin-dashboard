@@ -63,9 +63,14 @@ export default function NewQuestionPage() {
     <ProtectedRoute requiredRole="admin">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/mock-tests/questions" />}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            nativeButton={false}
+            render={<Link href="/mock-tests/questions" />}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <h1 className="text-2xl font-bold tracking-tight">New Question</h1>
         </div>
 
@@ -131,10 +136,7 @@ export default function NewQuestionPage() {
               </div>
               <div className="space-y-2">
                 <Label>Correct Option</Label>
-                <Select
-                  value={correctOptionId}
-                  onValueChange={(v) => v && setCorrectOptionId(v)}
-                >
+                <Select value={correctOptionId} onValueChange={(v) => v && setCorrectOptionId(v)}>
                   <SelectTrigger className="w-32">
                     <SelectValue />
                   </SelectTrigger>
@@ -157,7 +159,13 @@ export default function NewQuestionPage() {
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="outline" nativeButton={false} render={<Link href="/mock-tests/questions" />}>Cancel</Button>
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href="/mock-tests/questions" />}
+                >
+                  Cancel
+                </Button>
                 <Button type="submit" disabled={saving}>
                   {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Create Question

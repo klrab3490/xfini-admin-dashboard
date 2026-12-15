@@ -58,9 +58,14 @@ export default function TestDetailPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/mock-tests" />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/mock-tests" />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
                 {loading ? 'Loading...' : test?.title || 'Test'}
@@ -75,10 +80,14 @@ export default function TestDetailPage() {
                 <Globe className="mr-2 h-4 w-4" />
                 {test.status === 'published' ? 'Unpublish' : 'Publish'}
               </Button>
-              <Button size="sm" nativeButton={false} render={<Link href={`/mock-tests/tests/${test.id}/edit`} />}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Edit
-                </Button>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={<Link href={`/mock-tests/tests/${test.id}/edit`} />}
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit
+              </Button>
             </div>
           )}
         </div>

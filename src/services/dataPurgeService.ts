@@ -6,7 +6,7 @@ import {
   query,
   orderBy,
   limit as firestoreLimit,
-  where
+  where,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../firebase/config';
@@ -71,12 +71,9 @@ export interface DeletionAuditLogEntry {
  */
 export const getPendingDeletions = async (): Promise<PendingDeletion[]> => {
   try {
-    const q = query(
-      collection(db, 'pendingDeletions'),
-      orderBy('queuedAt', 'desc')
-    );
+    const q = query(collection(db, 'pendingDeletions'), orderBy('queuedAt', 'desc'));
     const snapshot = await getDocs(q);
-    
+
     return snapshot.docs.map((doc) => {
       const data = doc.data();
       return {
@@ -106,9 +103,9 @@ export const getUserPendingDeletion = async (userId: string): Promise<PendingDel
   try {
     const docRef = doc(db, 'pendingDeletions', userId);
     const docSnap = await getDoc(docRef);
-    
+
     if (!docSnap.exists()) return null;
-    
+
     const data = docSnap.data();
     return {
       userId: docSnap.id,
@@ -133,10 +130,7 @@ export const getUserPendingDeletion = async (userId: string): Promise<PendingDel
  */
 export const getPendingDeletionCount = async (): Promise<number> => {
   try {
-    const q = query(
-      collection(db, 'pendingDeletions'),
-      where('status', '==', 'pending')
-    );
+    const q = query(collection(db, 'pendingDeletions'), where('status', '==', 'pending'));
     const snapshot = await getDocs(q);
     return snapshot.size;
   } catch (error) {
@@ -153,12 +147,14 @@ export const getPendingDeletionCount = async (): Promise<number> => {
  * Cancel a pending data deletion for a user.
  * Calls the Cloud Function which verifies admin permissions.
  */
-export const cancelPendingDeletion = async (userId: string): Promise<{ success: boolean; message: string }> => {
+export const cancelPendingDeletion = async (
+  userId: string
+): Promise<{ success: boolean; message: string }> => {
   try {
     const cancelFn = httpsCallable(functions, 'cancelPendingDeletion');
     const result = await cancelFn({ userId });
     const data = result.data as { success: boolean; message: string };
-    
+
     console.log(`Cancel pending deletion result for ${userId}:`, data);
     return data;
   } catch (error) {
@@ -179,7 +175,7 @@ export const exemptUserFromDeletion = async (
     const exemptFn = httpsCallable(functions, 'exemptUserFromDeletion');
     const result = await exemptFn({ userId, exempt });
     const data = result.data as { success: boolean; message: string };
-    
+
     console.log(`Exempt user from deletion result for ${userId}:`, data);
     return data;
   } catch (error) {
@@ -195,7 +191,7 @@ export const isUserExemptFromDeletion = async (userId: string): Promise<boolean>
   try {
     const userRef = doc(db, 'users', userId);
     const userSnap = await getDoc(userRef);
-    
+
     if (!userSnap.exists()) return false;
     return userSnap.data().exemptFromDeletion === true;
   } catch (error) {
@@ -221,7 +217,7 @@ export const getDeletionAuditLog = async (
       firestoreLimit(limitCount)
     );
     const snapshot = await getDocs(q);
-    
+
     return snapshot.docs.map((doc) => {
       const data = doc.data();
       return {

@@ -1,16 +1,16 @@
-import { 
-  doc, 
-  setDoc, 
-  serverTimestamp, 
-  query, 
-  collection, 
-  where, 
+import {
+  doc,
+  setDoc,
+  serverTimestamp,
+  query,
+  collection,
+  where,
   getDocs,
   writeBatch,
-  getDoc
-} from "firebase/firestore";
-import { db, messaging } from "../firebase/config";
-import { getToken, onMessage } from "firebase/messaging";
+  getDoc,
+} from 'firebase/firestore';
+import { db, messaging } from '../firebase/config';
+import { getToken, onMessage } from 'firebase/messaging';
 
 // Types
 export interface FCMToken {
@@ -34,28 +34,29 @@ export const requestNotificationPermission = async (): Promise<string | null> =>
   try {
     // Request permission
     const permission = await Notification.requestPermission();
-    
+
     if (permission !== 'granted') {
       console.log('Notification permission denied');
       return null;
     }
-    
+
     // Get the token
     // Replace with your actual VAPID key from Firebase Console
     if (!messaging) return null;
     const token = await getToken(messaging, {
-      vapidKey: "BHblemqxT0lmvPXUWAv4C0inJhQopT-T5ftbG5W1Hrde01P5g6SfCrBpnm2N6q6oUODFWDazXcqvtWkgpK4azu4"
+      vapidKey:
+        'BHblemqxT0lmvPXUWAv4C0inJhQopT-T5ftbG5W1Hrde01P5g6SfCrBpnm2N6q6oUODFWDazXcqvtWkgpK4azu4',
     });
-    
+
     if (token) {
-      console.log("FCM Token:", token);
+      console.log('FCM Token:', token);
       return token;
     } else {
-      console.log("No registration token available");
+      console.log('No registration token available');
       return null;
     }
   } catch (error) {
-    console.error("Error requesting notification permission:", error);
+    console.error('Error requesting notification permission:', error);
     return null;
   }
 };
@@ -76,7 +77,7 @@ export const saveTokenToFirestore = async (token: string, userId: string): Promi
     // Clean up old tokens before saving the new one
     await _cleanupOldTokens(userId);
 
-    await setDoc(doc(db, "user_tokens", token), {
+    await setDoc(doc(db, 'user_tokens', token), {
       token,
       userId,
       timestamp: serverTimestamp(),
@@ -84,11 +85,11 @@ export const saveTokenToFirestore = async (token: string, userId: string): Promi
       deviceInfo,
       lastUpdated: serverTimestamp(),
       isActive: true,
-      appType: 'admin' // Mark this as the admin app
+      appType: 'admin', // Mark this as the admin app
     });
-    console.log("FCM token saved to Firestore");
+    console.log('FCM token saved to Firestore');
   } catch (error) {
-    console.error("Error saving FCM token to Firestore:", error);
+    console.error('Error saving FCM token to Firestore:', error);
   }
 };
 
@@ -108,29 +109,29 @@ const _cleanupOldTokens = async (userId: string): Promise<void> => {
     );
 
     const querySnapshot = await getDocs(q);
-    
+
     // If there are more than 2 tokens, delete all but the 2 most recent
     if (querySnapshot.size > 2) {
       console.log(`Found ${querySnapshot.size} tokens for user ${userId}, cleaning up old ones`);
-      
+
       // Sort tokens by timestamp (newest first)
-      const tokens = querySnapshot.docs.map(doc => ({
+      const tokens = querySnapshot.docs.map((doc) => ({
         id: doc.id,
         data: doc.data(),
-        timestamp: doc.data().timestamp?.toDate() || new Date(0)
+        timestamp: doc.data().timestamp?.toDate() || new Date(0),
       }));
-      
+
       tokens.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-      
+
       // Keep the 2 most recent tokens, delete the rest
       const tokensToDelete = tokens.slice(2);
-      
+
       const batch = writeBatch(db);
-      tokensToDelete.forEach(token => {
+      tokensToDelete.forEach((token) => {
         const tokenRef = doc(db, 'user_tokens', token.id);
         batch.update(tokenRef, { isActive: false });
       });
-      
+
       await batch.commit();
       console.log(`Marked ${tokensToDelete.length} old tokens as inactive`);
     }
@@ -147,10 +148,13 @@ const _cleanupOldTokens = async (userId: string): Promise<void> => {
  * @param {string} currentToken - The current token to keep
  * @param {string} userId - The user ID
  */
-export const cleanupAllTokensExceptCurrent = async (currentToken: string, userId: string): Promise<void> => {
+export const cleanupAllTokensExceptCurrent = async (
+  currentToken: string,
+  userId: string
+): Promise<void> => {
   try {
     console.log(`Cleaning up all tokens except current for user ${userId}`);
-    
+
     // Get all tokens for this user except the current one
     const q = query(
       collection(db, 'user_tokens'),
@@ -159,19 +163,21 @@ export const cleanupAllTokensExceptCurrent = async (currentToken: string, userId
     );
 
     const querySnapshot = await getDocs(q);
-    
+
     if (querySnapshot.size > 0) {
-      console.log(`Found ${querySnapshot.size} other tokens for user ${userId}, marking as inactive`);
-      
+      console.log(
+        `Found ${querySnapshot.size} other tokens for user ${userId}, marking as inactive`
+      );
+
       const batch = writeBatch(db);
-      querySnapshot.forEach(document => {
+      querySnapshot.forEach((document) => {
         const tokenRef = doc(db, 'user_tokens', document.id);
-        batch.update(tokenRef, { 
+        batch.update(tokenRef, {
           isActive: false,
-          deletedAt: serverTimestamp()
+          deletedAt: serverTimestamp(),
         });
       });
-      
+
       await batch.commit();
       console.log(`Marked ${querySnapshot.size} tokens as inactive`);
     }
@@ -201,15 +207,15 @@ export const onForegroundMessage = () =>
       }
       onMessage(messaging, (payload) => {
         console.log('Foreground message received:', payload);
-        
+
         // Log the payload structure to debug
         console.log('Payload structure:', JSON.stringify(payload, null, 2));
-        
+
         // Handle payload from student app which uses chatId instead of messageId
         if (payload.data?.type === 'chat') {
           // Make sure we're setting "chatId" correctly from the payload
           console.log('Chat ID:', payload.data?.chatId);
-          
+
           // Play sound for chat messages
           try {
             const audio = new Audio('/notification-sound.mp3');
@@ -218,7 +224,7 @@ export const onForegroundMessage = () =>
             console.error('Error playing notification sound:', error);
           }
         }
-        
+
         resolve(payload);
       });
     } catch (error) {
@@ -245,29 +251,30 @@ export const initializeMessaging = async (userId: string): Promise<string | null
       try {
         // Get the token directly
         if (!messaging) return null;
-    const token = await getToken(messaging, {
-          vapidKey: "BHblemqxT0lmvPXUWAv4C0inJhQopT-T5ftbG5W1Hrde01P5g6SfCrBpnm2N6q6oUODFWDazXcqvtWkgpK4azu4"
+        const token = await getToken(messaging, {
+          vapidKey:
+            'BHblemqxT0lmvPXUWAv4C0inJhQopT-T5ftbG5W1Hrde01P5g6SfCrBpnm2N6q6oUODFWDazXcqvtWkgpK4azu4',
         });
-        
+
         if (token) {
           try {
             await saveTokenToFirestore(token, userId);
           } catch (saveError) {
             console.warn('Failed to save FCM token to Firestore (non-fatal):', saveError);
           }
-          
+
           try {
             // Get user role to determine which topics to subscribe to
             const userDoc = await getDoc(doc(db, 'users', userId));
             const role = userDoc.data()?.role || 'student';
-            
+
             // Subscribe to appropriate topics based on user role
             if (role === 'admin') {
               await subscribeTopic(token, 'admin_chat');
             } else {
               await subscribeTopic(token, 'student_chat');
             }
-            
+
             // Everyone subscribes to community chat, past questions, and general notifications
             await subscribeTopic(token, 'community_chat');
             await subscribeTopic(token, 'past_questions');
@@ -275,7 +282,7 @@ export const initializeMessaging = async (userId: string): Promise<string | null
           } catch (subscriptionError) {
             console.warn('Failed to subscribe to topics (non-fatal):', subscriptionError);
           }
-          
+
           return token;
         }
       } catch (tokenError) {
@@ -289,26 +296,26 @@ export const initializeMessaging = async (userId: string): Promise<string | null
       // Request permission if not granted
       try {
         const token = await requestNotificationPermission();
-        
+
         if (token) {
           try {
             await saveTokenToFirestore(token, userId);
           } catch (saveError) {
             console.warn('Failed to save FCM token to Firestore (non-fatal):', saveError);
           }
-          
+
           try {
             // Get user role to determine which topics to subscribe to
             const userDoc = await getDoc(doc(db, 'users', userId));
             const role = userDoc.data()?.role || 'student';
-            
+
             // Subscribe to appropriate topics based on user role
             if (role === 'admin') {
               await subscribeTopic(token, 'admin_chat');
             } else {
               await subscribeTopic(token, 'student_chat');
             }
-            
+
             // Everyone subscribes to community chat, past questions, and general notifications
             await subscribeTopic(token, 'community_chat');
             await subscribeTopic(token, 'past_questions');
@@ -316,7 +323,7 @@ export const initializeMessaging = async (userId: string): Promise<string | null
           } catch (subscriptionError) {
             console.warn('Failed to subscribe to topics (non-fatal):', subscriptionError);
           }
-          
+
           return token;
         }
       } catch (permissionError) {
@@ -324,10 +331,10 @@ export const initializeMessaging = async (userId: string): Promise<string | null
         return null;
       }
     }
-    
+
     return null;
   } catch (error) {
-    console.error("Error initializing FCM (non-fatal):", error);
+    console.error('Error initializing FCM (non-fatal):', error);
     return null;
   }
 };
@@ -339,21 +346,25 @@ export const initializeMessaging = async (userId: string): Promise<string | null
 export const deleteToken = async (token: string): Promise<void> => {
   try {
     // Check if token exists first to avoid permission errors
-    const tokenDoc = await getDoc(doc(db, "user_tokens", token));
-    
+    const tokenDoc = await getDoc(doc(db, 'user_tokens', token));
+
     if (tokenDoc.exists()) {
       // Use set with merge which is more permissive than update
-    await setDoc(doc(db, "user_tokens", token), {
-      isActive: false,
-        deletedAt: serverTimestamp(),
-        logoutMethod: 'normal'
-    }, { merge: true });
+      await setDoc(
+        doc(db, 'user_tokens', token),
+        {
+          isActive: false,
+          deletedAt: serverTimestamp(),
+          logoutMethod: 'normal',
+        },
+        { merge: true }
+      );
       console.log(`FCM token ${token.substring(0, 10)}... marked as inactive`);
     } else {
       console.log(`FCM token ${token.substring(0, 10)}... does not exist, no action needed`);
     }
   } catch (error) {
-    console.error("Error marking FCM token as inactive:", error);
+    console.error('Error marking FCM token as inactive:', error);
     // Don't rethrow - we don't want token errors to block logout
   }
 };
@@ -368,7 +379,7 @@ export const emergencyMarkTokensInactive = (userId: string): void => {
   (async () => {
     try {
       console.log(`Emergency marking tokens as inactive for user ${userId}`);
-      
+
       // Get all tokens for this user
       const q = query(
         collection(db, 'user_tokens'),
@@ -377,27 +388,34 @@ export const emergencyMarkTokensInactive = (userId: string): void => {
       );
 
       const querySnapshot = await getDocs(q);
-      
+
       if (querySnapshot.size > 0) {
         console.log(`Found ${querySnapshot.size} tokens to mark inactive`);
-        
+
         // Use set with merge instead of update to avoid permission issues
         // Process one at a time instead of batch to avoid total failure if one fails
         for (const document of querySnapshot.docs) {
           try {
-            await setDoc(doc(db, 'user_tokens', document.id), { 
-              isActive: false,
-              deletedAt: serverTimestamp(),
-              logoutMethod: 'emergency'
-            }, { merge: true });
-            
+            await setDoc(
+              doc(db, 'user_tokens', document.id),
+              {
+                isActive: false,
+                deletedAt: serverTimestamp(),
+                logoutMethod: 'emergency',
+              },
+              { merge: true }
+            );
+
             console.log(`Marked token ${document.id.substring(0, 10)}... as inactive`);
           } catch (tokenError) {
-            console.error(`Error marking token ${document.id.substring(0, 10)}... as inactive:`, tokenError);
+            console.error(
+              `Error marking token ${document.id.substring(0, 10)}... as inactive:`,
+              tokenError
+            );
             // Continue with other tokens even if one fails
           }
         }
-        
+
         console.log(`Emergency token cleanup completed`);
       }
     } catch (error) {
@@ -423,7 +441,7 @@ export const getUserFCMTokens = async (userId: string): Promise<FCMToken[]> => {
       const data = doc.data();
       tokens.push({
         ...data,
-        lastUpdated: data.lastUpdated?.toDate() || new Date()
+        lastUpdated: data.lastUpdated?.toDate() || new Date(),
       } as FCMToken);
     });
 
@@ -441,7 +459,7 @@ export const getAllFCMTokens = async (): Promise<FCMToken[]> => {
       collection(db, 'user_tokens'),
       where('isActive', '==', true) // Only get active tokens
     );
-    
+
     const querySnapshot = await getDocs(q);
     const tokens: FCMToken[] = [];
 
@@ -449,7 +467,7 @@ export const getAllFCMTokens = async (): Promise<FCMToken[]> => {
       const data = doc.data();
       tokens.push({
         ...data,
-        lastUpdated: data.lastUpdated?.toDate() || new Date()
+        lastUpdated: data.lastUpdated?.toDate() || new Date(),
       } as FCMToken);
     });
 
@@ -466,7 +484,7 @@ export const getMultipleUsersFCMTokens = async (userIds: string[]): Promise<FCMT
     if (userIds.length === 0) {
       return [];
     }
-    
+
     const q = query(
       collection(db, 'user_tokens'),
       where('userId', 'in', userIds),
@@ -480,7 +498,7 @@ export const getMultipleUsersFCMTokens = async (userIds: string[]): Promise<FCMT
       const data = doc.data();
       tokens.push({
         ...data,
-        lastUpdated: data.lastUpdated?.toDate() || new Date()
+        lastUpdated: data.lastUpdated?.toDate() || new Date(),
       } as FCMToken);
     });
 
@@ -501,24 +519,24 @@ export const subscribeTopic = async (token: string, topic: string): Promise<void
   try {
     // Use the deployed function URL directly
     const functionBaseUrl = 'https://us-central1-course-c18bb.cloudfunctions.net';
-    
+
     console.log(`Subscribing to topic ${topic} with URL: ${functionBaseUrl}/subscribeToTopic`);
-    
+
     const response = await fetch(`${functionBaseUrl}/subscribeToTopic`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        Accept: 'application/json',
       },
       mode: 'cors',
       body: JSON.stringify({ token, topic }),
     });
-    
+
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Failed to subscribe to topic: ${response.statusText} - ${errorText}`);
     }
-    
+
     console.log(`Successfully subscribed to topic: ${topic}`);
   } catch (error) {
     console.error(`Error subscribing to topic ${topic}:`, error);
@@ -536,27 +554,29 @@ export const unsubscribeTopic = async (token: string, topic: string): Promise<vo
   try {
     // Use the deployed function URL directly
     const functionBaseUrl = 'https://us-central1-course-c18bb.cloudfunctions.net';
-    
-    console.log(`Unsubscribing from topic ${topic} with URL: ${functionBaseUrl}/unsubscribeFromTopic`);
-    
+
+    console.log(
+      `Unsubscribing from topic ${topic} with URL: ${functionBaseUrl}/unsubscribeFromTopic`
+    );
+
     const response = await fetch(`${functionBaseUrl}/unsubscribeFromTopic`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        Accept: 'application/json',
       },
       mode: 'cors',
       body: JSON.stringify({ token, topic }),
     });
-    
+
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Failed to unsubscribe from topic: ${response.statusText} - ${errorText}`);
     }
-    
+
     console.log(`Successfully unsubscribed from topic: ${topic}`);
   } catch (error) {
     console.error(`Error unsubscribing from topic ${topic}:`, error);
     // Don't throw the error to avoid breaking the flow
   }
-}; 
+};

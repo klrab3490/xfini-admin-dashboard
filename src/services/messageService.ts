@@ -1,13 +1,13 @@
-import { 
-  collection, 
-  addDoc, 
+import {
+  collection,
+  addDoc,
   doc,
   updateDoc,
   deleteDoc,
   getDocs,
-  query, 
-  where, 
-  orderBy, 
+  query,
+  where,
+  orderBy,
   limit as firestoreLimit,
   serverTimestamp,
   onSnapshot,
@@ -15,13 +15,9 @@ import {
   DocumentData,
   QuerySnapshot,
   startAfter,
-  DocumentSnapshot
+  DocumentSnapshot,
 } from 'firebase/firestore';
-import { 
-  ref, 
-  uploadBytes, 
-  getDownloadURL 
-} from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../firebase/config';
 
 // Attachment interface
@@ -84,13 +80,16 @@ export interface PaginationResult {
 }
 
 // Re-export Firestore types needed by components
-export type { DocumentSnapshot }; 
+export type { DocumentSnapshot };
 
 // Helper for timestamp conversion
 const getTimestampMs = (timestamp: Date | Timestamp): number => {
   if (timestamp instanceof Date) return timestamp.getTime();
   if (timestamp?.toDate) return timestamp.toDate().getTime();
-  if (timestamp?.seconds) return timestamp.seconds * 1000 + (timestamp?.nanoseconds ? timestamp.nanoseconds / 1000000 : 0);
+  if (timestamp?.seconds)
+    return (
+      timestamp.seconds * 1000 + (timestamp?.nanoseconds ? timestamp.nanoseconds / 1000000 : 0)
+    );
   return 0;
 };
 
@@ -106,13 +105,13 @@ export const uploadVoiceMessage = async (
   try {
     const fileName = `voice_messages/${senderId}/${messageId}_${Date.now()}.webm`;
     const storageRef = ref(storage, fileName);
-    
+
     const uploadResult = await uploadBytes(storageRef, audioBlob);
     const downloadURL = await getDownloadURL(uploadResult.ref);
-    
+
     return {
       url: downloadURL,
-      size: audioBlob.size
+      size: audioBlob.size,
     };
   } catch (error) {
     console.error('Error uploading voice message:', error);
@@ -121,7 +120,10 @@ export const uploadVoiceMessage = async (
 };
 
 // Check database connectivity
-export const checkDatabaseConnectivity = async (): Promise<{ connected: boolean; error?: string }> => {
+export const checkDatabaseConnectivity = async (): Promise<{
+  connected: boolean;
+  error?: string;
+}> => {
   try {
     const testQuery = query(collection(db, 'users'), firestoreLimit(1));
     const testSnapshot = await getDocs(testQuery);
@@ -129,9 +131,9 @@ export const checkDatabaseConnectivity = async (): Promise<{ connected: boolean;
     return { connected: isConnected };
   } catch (error) {
     console.error('Database connectivity check failed:', error);
-    return { 
-      connected: false, 
-      error: error instanceof Error ? error.message : 'Unknown error connecting to Firestore' 
+    return {
+      connected: false,
+      error: error instanceof Error ? error.message : 'Unknown error connecting to Firestore',
     };
   }
 };
@@ -162,7 +164,7 @@ export const sendDirectMessage = async (
       receiverId,
       timestamp: serverTimestamp(),
       status: 'sent',
-      type: messageType
+      type: messageType,
     };
 
     // Add attachments if provided
@@ -185,9 +187,9 @@ export const sendDirectMessage = async (
     return { id: docRef.id, success: true };
   } catch (error) {
     console.error('Error sending direct message:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -218,7 +220,7 @@ export const sendBroadcastMessage = async (
       timestamp: serverTimestamp(),
       status: 'sent',
       type: messageType,
-      isBroadcast: true // Add flag to clearly identify broadcast messages
+      isBroadcast: true, // Add flag to clearly identify broadcast messages
     };
 
     // Add attachments if provided
@@ -242,13 +244,13 @@ export const sendBroadcastMessage = async (
     // We no longer need to create a separate notification document
     // The Cloud Function 'sendChatNotification' will handle notifications
     // when it triggers on the message document creation
-    
+
     return { id: docRef.id, success: true };
   } catch (error) {
     console.error('Error sending broadcast message:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -279,7 +281,7 @@ export const sendCommunityMessage = async (
       timestamp: serverTimestamp(),
       status: 'sent',
       type: messageType,
-      isCommunity: true // Flag to identify community messages
+      isCommunity: true, // Flag to identify community messages
     };
 
     // Add attachments if provided
@@ -303,9 +305,9 @@ export const sendCommunityMessage = async (
     return { id: docRef.id, success: true };
   } catch (error) {
     console.error('Error sending community message:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -336,7 +338,7 @@ export const sendPastQuestionsMessage = async (
       timestamp: serverTimestamp(),
       status: 'sent',
       type: messageType,
-      isPastQuestions: true // Flag to identify past questions messages
+      isPastQuestions: true, // Flag to identify past questions messages
     };
 
     // Add attachments if provided
@@ -360,9 +362,9 @@ export const sendPastQuestionsMessage = async (
     return { id: docRef.id, success: true };
   } catch (error) {
     console.error('Error sending past questions message:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 };
@@ -380,7 +382,7 @@ export const fetchSentMessages = async (
       orderBy('timestamp', 'desc'),
       firestoreLimit(pageSize)
     );
-    
+
     // If we have a last visible document, start after it
     if (lastVisible) {
       q = query(
@@ -391,10 +393,10 @@ export const fetchSentMessages = async (
         firestoreLimit(pageSize)
       );
     }
-    
+
     const snapshot = await getDocs(q);
     const messages: Message[] = [];
-    
+
     snapshot.forEach((doc) => {
       const data = doc.data();
       // Convert timestamp to Date regardless of future dates
@@ -404,32 +406,33 @@ export const fetchSentMessages = async (
       } else {
         messageTimestamp = new Date();
       }
-      
+
       messages.push({
         id: doc.id,
         ...data,
-        timestamp: messageTimestamp
+        timestamp: messageTimestamp,
       } as Message);
     });
-    
+
     // Sort by timestamp (newest first - since we're loading older messages)
     messages.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
-    
+
     // Get the last document for pagination
-    const lastVisibleDoc = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
+    const lastVisibleDoc =
+      snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
     const hasMore = snapshot.docs.length >= pageSize;
-    
+
     return {
       messages,
       lastVisible: lastVisibleDoc,
-      hasMore
+      hasMore,
     };
   } catch (error) {
     console.error('Error fetching sent messages:', error);
     return {
       messages: [],
       lastVisible: null,
-      hasMore: false
+      hasMore: false,
     };
   }
 };
@@ -446,7 +449,7 @@ export const fetchReceivedMessages = async (
       orderBy('timestamp', 'desc'),
       firestoreLimit(pageSize)
     );
-    
+
     // If we have a last visible document, start after it
     if (lastVisible) {
       q = query(
@@ -457,10 +460,10 @@ export const fetchReceivedMessages = async (
         firestoreLimit(pageSize)
       );
     }
-    
+
     const snapshot = await getDocs(q);
     const messages: Message[] = [];
-    
+
     snapshot.forEach((doc) => {
       const data = doc.data();
       // Convert timestamp to Date regardless of future dates
@@ -470,32 +473,33 @@ export const fetchReceivedMessages = async (
       } else {
         messageTimestamp = new Date();
       }
-      
+
       messages.push({
         id: doc.id,
         ...data,
-        timestamp: messageTimestamp
+        timestamp: messageTimestamp,
       } as Message);
     });
-    
+
     // Sort by timestamp (newest first - since we're loading older messages)
     messages.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
-    
+
     // Get the last document for pagination
-    const lastVisibleDoc = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
+    const lastVisibleDoc =
+      snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
     const hasMore = snapshot.docs.length >= pageSize;
-    
+
     return {
       messages,
       lastVisible: lastVisibleDoc,
-      hasMore
+      hasMore,
     };
   } catch (error) {
     console.error('Error fetching received messages:', error);
     return {
       messages: [],
       lastVisible: null,
-      hasMore: false
+      hasMore: false,
     };
   }
 };
@@ -511,7 +515,7 @@ export const fetchCommunityMessages = async (
       orderBy('timestamp', 'desc'),
       firestoreLimit(pageSize)
     );
-    
+
     // If we have a last visible document, start after it
     if (lastVisible) {
       q = query(
@@ -521,10 +525,10 @@ export const fetchCommunityMessages = async (
         firestoreLimit(pageSize)
       );
     }
-    
+
     const snapshot = await getDocs(q);
     const messages: Message[] = [];
-    
+
     snapshot.forEach((doc) => {
       const data = doc.data();
       // Convert timestamp to Date regardless of future dates
@@ -534,32 +538,33 @@ export const fetchCommunityMessages = async (
       } else {
         messageTimestamp = new Date();
       }
-      
+
       messages.push({
         id: doc.id,
         ...data,
-        timestamp: messageTimestamp
+        timestamp: messageTimestamp,
       } as Message);
     });
-    
+
     // Sort by timestamp (newest first - since we're loading older messages)
     messages.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
-    
+
     // Get the last document for pagination
-    const lastVisibleDoc = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
+    const lastVisibleDoc =
+      snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
     const hasMore = snapshot.docs.length >= pageSize;
-    
+
     return {
       messages,
       lastVisible: lastVisibleDoc,
-      hasMore
+      hasMore,
     };
   } catch (error) {
     console.error('Error fetching community messages:', error);
     return {
       messages: [],
       lastVisible: null,
-      hasMore: false
+      hasMore: false,
     };
   }
 };
@@ -575,7 +580,7 @@ export const fetchPastQuestionsMessages = async (
       orderBy('timestamp', 'desc'),
       firestoreLimit(pageSize)
     );
-    
+
     // If we have a last visible document, start after it
     if (lastVisible) {
       q = query(
@@ -585,10 +590,10 @@ export const fetchPastQuestionsMessages = async (
         firestoreLimit(pageSize)
       );
     }
-    
+
     const snapshot = await getDocs(q);
     const messages: Message[] = [];
-    
+
     snapshot.forEach((doc) => {
       const data = doc.data();
       // Convert timestamp to Date regardless of future dates
@@ -598,32 +603,33 @@ export const fetchPastQuestionsMessages = async (
       } else {
         messageTimestamp = new Date();
       }
-      
+
       messages.push({
         id: doc.id,
         ...data,
-        timestamp: messageTimestamp
+        timestamp: messageTimestamp,
       } as Message);
     });
-    
+
     // Sort by timestamp (newest first - since we're loading older messages)
     messages.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
-    
+
     // Get the last document for pagination
-    const lastVisibleDoc = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
+    const lastVisibleDoc =
+      snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
     const hasMore = snapshot.docs.length >= pageSize;
-    
+
     return {
       messages,
       lastVisible: lastVisibleDoc,
-      hasMore
+      hasMore,
     };
   } catch (error) {
     console.error('Error fetching past questions messages:', error);
     return {
       messages: [],
       lastVisible: null,
-      hasMore: false
+      hasMore: false,
     };
   }
 };
@@ -633,7 +639,7 @@ export const listenToSentMessages = (
   adminId: string,
   onMessages: (messages: Message[]) => void,
   onError: (error: Error) => void
-): () => void => {
+): (() => void) => {
   try {
     // Query for most recent messages first (desc order)
     const q = query(
@@ -642,12 +648,12 @@ export const listenToSentMessages = (
       orderBy('timestamp', 'desc'),
       firestoreLimit(DEFAULT_PAGE_SIZE)
     );
-    
+
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
         const messages: Message[] = [];
-        
+
         snapshot.forEach((doc) => {
           const data = doc.data();
           // Convert timestamp to Date regardless of future dates
@@ -657,21 +663,21 @@ export const listenToSentMessages = (
           } else {
             messageTimestamp = new Date();
           }
-          
+
           messages.push({
             id: doc.id,
             ...data,
-            timestamp: messageTimestamp
+            timestamp: messageTimestamp,
           } as Message);
         });
-        
+
         // Note: we don't sort here - the messages are already in desc order
         // from Firestore. The component will handle proper display ordering.
         onMessages(messages);
       },
       onError
     );
-    
+
     return unsubscribe;
   } catch (error) {
     console.error('Error setting up sent messages listener:', error);
@@ -683,11 +689,11 @@ export const listenToSentMessages = (
 export const listenToReceivedMessages = (
   onMessages: (messages: Message[]) => void,
   onError: (error: Error) => void
-): () => void => {
+): (() => void) => {
   try {
     const processMessages = (snapshot: QuerySnapshot<DocumentData>) => {
       const messages: Message[] = [];
-      
+
       snapshot.forEach((doc) => {
         const data = doc.data();
         if (data.senderId && data.receiverId) {
@@ -698,20 +704,20 @@ export const listenToReceivedMessages = (
           } else {
             messageTimestamp = new Date();
           }
-          
+
           messages.push({
             id: doc.id,
             ...data,
-            timestamp: messageTimestamp
+            timestamp: messageTimestamp,
           } as Message);
         }
       });
-      
+
       // Note: we don't sort here - the messages are already in desc order
       // from Firestore. The component will handle proper display ordering.
       onMessages(messages);
     };
-    
+
     // Query for both direct messages to ADMIN and broadcast messages (ALL)
     // in desc order (newest first)
     const q = query(
@@ -720,7 +726,7 @@ export const listenToReceivedMessages = (
       orderBy('timestamp', 'desc'),
       firestoreLimit(DEFAULT_PAGE_SIZE)
     );
-    
+
     const unsubscribe = onSnapshot(q, processMessages, onError);
     return unsubscribe;
   } catch (error) {
@@ -733,18 +739,19 @@ export const listenToReceivedMessages = (
 export const listenToCommunityMessages = (
   onMessages: (messages: Message[]) => void,
   onError: (error: Error) => void
-): () => void => {
+): (() => void) => {
   try {
     const q = query(
       collection(db, 'communityChat'),
       orderBy('timestamp', 'desc'),
       firestoreLimit(30)
     );
-    
-    const unsubscribe = onSnapshot(q, 
+
+    const unsubscribe = onSnapshot(
+      q,
       (snapshot) => {
         const messages: Message[] = [];
-        
+
         snapshot.forEach((doc) => {
           const data = doc.data();
           // Convert timestamp to Date regardless of future dates
@@ -754,17 +761,17 @@ export const listenToCommunityMessages = (
           } else {
             messageTimestamp = new Date();
           }
-          
+
           messages.push({
             id: doc.id,
             ...data,
-            timestamp: messageTimestamp
+            timestamp: messageTimestamp,
           } as Message);
         });
-        
+
         // Sort by timestamp (newest first)
         messages.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
-        
+
         onMessages(messages);
       },
       (error) => {
@@ -772,7 +779,7 @@ export const listenToCommunityMessages = (
         onError(error);
       }
     );
-    
+
     return unsubscribe;
   } catch (error) {
     console.error('Error setting up community messages listener:', error);
@@ -785,18 +792,19 @@ export const listenToCommunityMessages = (
 export const listenToPastQuestionsMessages = (
   onMessages: (messages: Message[]) => void,
   onError: (error: Error) => void
-): () => void => {
+): (() => void) => {
   try {
     const q = query(
       collection(db, 'pastQuestions'),
       orderBy('timestamp', 'desc'),
       firestoreLimit(50) // Load more for monitoring purposes
     );
-    
-    const unsubscribe = onSnapshot(q, 
+
+    const unsubscribe = onSnapshot(
+      q,
       (snapshot) => {
         const messages: Message[] = [];
-        
+
         snapshot.forEach((doc) => {
           const data = doc.data();
           // Convert timestamp to Date regardless of future dates
@@ -806,17 +814,17 @@ export const listenToPastQuestionsMessages = (
           } else {
             messageTimestamp = new Date();
           }
-          
+
           messages.push({
             id: doc.id,
             ...data,
-            timestamp: messageTimestamp
+            timestamp: messageTimestamp,
           } as Message);
         });
-        
+
         // Sort by timestamp (newest first)
         messages.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
-        
+
         onMessages(messages);
       },
       (error) => {
@@ -824,7 +832,7 @@ export const listenToPastQuestionsMessages = (
         onError(error);
       }
     );
-    
+
     return unsubscribe;
   } catch (error) {
     console.error('Error setting up past questions messages listener:', error);
@@ -842,7 +850,7 @@ export const updateMessageStatus = async (
     const messageRef = doc(db, 'messages', messageId);
     await updateDoc(messageRef, {
       status,
-      statusTimestamp: serverTimestamp()
+      statusTimestamp: serverTimestamp(),
     });
   } catch (error) {
     console.error('Error updating message status:', error);
@@ -851,24 +859,26 @@ export const updateMessageStatus = async (
 };
 
 // Delete a message from the database
-export const deleteMessage = async (messageId: string): Promise<{ success: boolean; error?: string }> => {
+export const deleteMessage = async (
+  messageId: string
+): Promise<{ success: boolean; error?: string }> => {
   try {
     console.log('🗑️ Deleting message:', messageId);
-    
+
     if (!messageId) {
       throw new Error('Message ID is required');
     }
 
     const messageRef = doc(db, 'messages', messageId);
     await deleteDoc(messageRef);
-    
+
     console.log('✅ Message deleted successfully:', messageId);
     return { success: true };
   } catch (error) {
     console.error('❌ Error deleting message:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to delete message' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete message',
     };
   }
-}; 
+};

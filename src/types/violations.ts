@@ -25,12 +25,8 @@ export interface ViolationReset {
   notes?: string;
 }
 
-export type ViolationResetReason = 
-  | 'false_positive'
-  | 'support_request'
-  | 'technical_issue'
-  | 'admin_discretion'
-  | 'other';
+export type ViolationResetReason =
+  'false_positive' | 'support_request' | 'technical_issue' | 'admin_discretion' | 'other';
 
 export interface ViolationResetRequest {
   reason: ViolationResetReason;

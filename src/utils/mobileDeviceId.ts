@@ -27,13 +27,13 @@ export const generateMobileDeviceId = async (): Promise<string> => {
   // const brand = await DeviceInfo.getBrand();
   // const model = await DeviceInfo.getModel();
   // const systemVersion = await DeviceInfo.getSystemVersion();
-  
+
   // For web fallback, return browser fingerprint
   if (typeof window !== 'undefined') {
     const { generateDeviceFingerprint } = await import('./deviceFingerprint');
     return generateDeviceFingerprint();
   }
-  
+
   // Server-side fallback
   return `mobile-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 };
@@ -46,7 +46,7 @@ export const getMobileDeviceInfo = async (): Promise<MobileDeviceInfo> => {
   // In a real React Native app, you would use:
   // import DeviceInfo from 'react-native-device-info';
   // import { Platform } from 'react-native';
-  
+
   // const deviceInfo: MobileDeviceInfo = {
   //   deviceId: await DeviceInfo.getUniqueId(),
   //   platform: Platform.OS as 'ios' | 'android',
@@ -55,7 +55,7 @@ export const getMobileDeviceInfo = async (): Promise<MobileDeviceInfo> => {
   //   deviceModel: await DeviceInfo.getModel(),
   //   deviceBrand: await DeviceInfo.getBrand()
   // };
-  
+
   // For web/testing purposes, return mock data
   return {
     deviceId: await generateMobileDeviceId(),
@@ -63,16 +63,19 @@ export const getMobileDeviceInfo = async (): Promise<MobileDeviceInfo> => {
     osVersion: '13.0',
     appVersion: '1.0.0',
     deviceModel: 'Web Browser',
-    deviceBrand: 'Browser'
+    deviceBrand: 'Browser',
   };
 };
 
 /**
  * Validate mobile device ID
  */
-export const validateMobileDeviceId = (storedDeviceId: string, currentDeviceId: string): boolean => {
+export const validateMobileDeviceId = (
+  storedDeviceId: string,
+  currentDeviceId: string
+): boolean => {
   if (!storedDeviceId || !currentDeviceId) return false;
-  
+
   // For mobile apps, device IDs should match exactly
   // Unlike web fingerprints, mobile device IDs are more stable
   return storedDeviceId === currentDeviceId;

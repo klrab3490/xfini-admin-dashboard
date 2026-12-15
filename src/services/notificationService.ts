@@ -1,15 +1,15 @@
-import { 
-  collection, 
-  addDoc, 
-  query, 
-  where, 
-  orderBy, 
+import {
+  collection,
+  addDoc,
+  query,
+  where,
+  orderBy,
   getDocs,
   doc,
   updateDoc,
   deleteDoc,
   serverTimestamp,
-  limit as firestoreLimit
+  limit as firestoreLimit,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 
@@ -18,7 +18,14 @@ export interface Notification {
   id?: string;
   title: string;
   body: string;
-  type: 'chat' | 'system' | 'announcement' | 'course' | 'course_assignment' | 'subscription_expiry' | 'payment_reminder';
+  type:
+    | 'chat'
+    | 'system'
+    | 'announcement'
+    | 'course'
+    | 'course_assignment'
+    | 'subscription_expiry'
+    | 'payment_reminder';
   sender: string; // admin UID
   recipients: string[]; // empty array means broadcast to all
   timestamp: Date;
@@ -34,7 +41,14 @@ export interface Notification {
 export const sendNotification = async (
   title: string,
   body: string,
-  type: 'chat' | 'system' | 'announcement' | 'course' | 'course_assignment' | 'subscription_expiry' | 'payment_reminder',
+  type:
+    | 'chat'
+    | 'system'
+    | 'announcement'
+    | 'course'
+    | 'course_assignment'
+    | 'subscription_expiry'
+    | 'payment_reminder',
   sender: string,
   recipients: string[] = [], // Empty array for broadcast
   courseId?: string,
@@ -50,7 +64,7 @@ export const sendNotification = async (
       sender,
       recipients,
       timestamp: new Date(),
-      targetApp
+      targetApp,
     };
 
     if (courseId) {
@@ -67,7 +81,7 @@ export const sendNotification = async (
 
     const docRef = await addDoc(collection(db, 'notifications'), {
       ...notification,
-      timestamp: serverTimestamp()
+      timestamp: serverTimestamp(),
     });
 
     return docRef.id;
@@ -99,7 +113,7 @@ export const getRecentNotifications = async (
         id: doc.id,
         ...data,
         timestamp: data.timestamp?.toDate() || new Date(),
-        readTimestamp: data.readTimestamp?.toDate()
+        readTimestamp: data.readTimestamp?.toDate(),
       } as Notification);
     });
 
@@ -112,7 +126,7 @@ export const getRecentNotifications = async (
 
 // Get notifications for a specific user
 export const getUserNotifications = async (
-  userId: string, 
+  userId: string,
   targetApp: 'admin' | 'student' | 'both' = 'both',
   limitCount = 50
 ): Promise<Notification[]> => {
@@ -134,7 +148,7 @@ export const getUserNotifications = async (
         id: doc.id,
         ...data,
         timestamp: data.timestamp?.toDate() || new Date(),
-        readTimestamp: data.readTimestamp?.toDate()
+        readTimestamp: data.readTimestamp?.toDate(),
       } as Notification);
     });
 
@@ -147,7 +161,14 @@ export const getUserNotifications = async (
 
 // Get notifications by type
 export const getNotificationsByType = async (
-  type: 'chat' | 'system' | 'announcement' | 'course' | 'course_assignment' | 'subscription_expiry' | 'payment_reminder',
+  type:
+    | 'chat'
+    | 'system'
+    | 'announcement'
+    | 'course'
+    | 'course_assignment'
+    | 'subscription_expiry'
+    | 'payment_reminder',
   targetApp: 'admin' | 'student' | 'both' = 'both',
   limitCount = 50
 ): Promise<Notification[]> => {
@@ -169,7 +190,7 @@ export const getNotificationsByType = async (
         id: doc.id,
         ...data,
         timestamp: data.timestamp?.toDate() || new Date(),
-        readTimestamp: data.readTimestamp?.toDate()
+        readTimestamp: data.readTimestamp?.toDate(),
       } as Notification);
     });
 
@@ -186,7 +207,7 @@ export const getSubscriptionNotifications = async (
   limitCount = 50
 ): Promise<Notification[]> => {
   try {
-    // Add a stricter filter to ensure we only get notifications specifically for the target app, 
+    // Add a stricter filter to ensure we only get notifications specifically for the target app,
     // not including 'both' if a specific app is requested
     let appFilter;
     if (targetApp === 'both') {
@@ -194,7 +215,7 @@ export const getSubscriptionNotifications = async (
     } else {
       appFilter = [targetApp, 'both'];
     }
-    
+
     const q = query(
       collection(db, 'notifications'),
       where('type', 'in', ['subscription_expiry', 'payment_reminder']),
@@ -208,7 +229,7 @@ export const getSubscriptionNotifications = async (
 
     querySnapshot.forEach((doc) => {
       const data = doc.data();
-      
+
       // Extra filter for admin role - only include notifications meant for admin
       if (targetApp === 'admin' && data.recipients && data.recipients.length > 0) {
         // Skip notifications that are for specific students but not for admin role
@@ -216,12 +237,12 @@ export const getSubscriptionNotifications = async (
           return; // Skip this notification
         }
       }
-      
+
       notifications.push({
         id: doc.id,
         ...data,
         timestamp: data.timestamp?.toDate() || new Date(),
-        readTimestamp: data.readTimestamp?.toDate()
+        readTimestamp: data.readTimestamp?.toDate(),
       } as Notification);
     });
 
@@ -247,14 +268,14 @@ export const createSubscriptionExpiryNotification = async (
   }
 
   let title, body, link, recipients;
-  
+
   // When explicitly sending to student only, use this simpler format
   if (targetApp === 'student') {
     title = 'Subscription Notice';
     body = `Your subscription will expire soon. Please renew to maintain access.`;
     link = '/subscription'; // Simple path for student app
     recipients = [userId]; // Only send to this specific student
-    
+
     // Send notification directly to student only
     return sendNotification(
       title,
@@ -267,13 +288,13 @@ export const createSubscriptionExpiryNotification = async (
       link,
       'student' // Explicitly only target student app
     );
-  } 
+  }
   // When explicitly sending to admin only
   else if (targetApp === 'admin') {
     title = `Subscription Expiring Soon`;
     body = `${userName}'s subscription will expire in ${daysLeft} day${daysLeft !== 1 ? 's' : ''} (${expiryDate.toLocaleDateString()})`;
     link = `/subscriptions/${subscriptionId}`;
-    
+
     // Send notification to admin only
     return sendNotification(
       title,
@@ -286,17 +307,17 @@ export const createSubscriptionExpiryNotification = async (
       link,
       'admin' // Explicitly only target admin app
     );
-  } 
+  }
   // For both (general case - used by automatic notifications)
   else {
     const adminTitle = `Subscription Expiring Soon`;
     const adminBody = `${userName}'s subscription will expire in ${daysLeft} day${daysLeft !== 1 ? 's' : ''} (${expiryDate.toLocaleDateString()})`;
     const adminLink = `/subscriptions/${subscriptionId}`;
-    
+
     const studentTitle = 'Subscription Notice';
     const studentBody = `Your subscription will expire soon. Please renew to maintain access.`;
     const studentLink = '/subscription';
-    
+
     // Send separate notifications for admin and student
     // First to admin
     await sendNotification(
@@ -310,7 +331,7 @@ export const createSubscriptionExpiryNotification = async (
       adminLink,
       'admin' // Explicitly only target admin app
     );
-    
+
     // Then to student
     return sendNotification(
       studentTitle,
@@ -332,7 +353,7 @@ export const markNotificationAsRead = async (notificationId: string): Promise<vo
     const notificationRef = doc(db, 'notifications', notificationId);
     await updateDoc(notificationRef, {
       read: true,
-      readTimestamp: serverTimestamp()
+      readTimestamp: serverTimestamp(),
     });
   } catch (error) {
     console.error('Error marking notification as read:', error);
@@ -341,7 +362,10 @@ export const markNotificationAsRead = async (notificationId: string): Promise<vo
 };
 
 // Mark all notifications as read
-export const markAllNotificationsAsRead = async (userId: string, targetApp: 'admin' | 'student' | 'both'): Promise<void> => {
+export const markAllNotificationsAsRead = async (
+  userId: string,
+  targetApp: 'admin' | 'student' | 'both'
+): Promise<void> => {
   try {
     const q = query(
       collection(db, 'notifications'),
@@ -351,11 +375,11 @@ export const markAllNotificationsAsRead = async (userId: string, targetApp: 'adm
     );
 
     const querySnapshot = await getDocs(q);
-    
+
     for (const docSnapshot of querySnapshot.docs) {
       await updateDoc(doc(db, 'notifications', docSnapshot.id), {
         read: true,
-        readTimestamp: serverTimestamp()
+        readTimestamp: serverTimestamp(),
       });
     }
   } catch (error) {
@@ -372,4 +396,4 @@ export const deleteNotification = async (notificationId: string): Promise<void> 
     console.error('Error deleting notification:', error);
     throw error;
   }
-}; 
+};

@@ -11,7 +11,7 @@ import {
   Timestamp,
   DocumentSnapshot,
   writeBatch,
-  setDoc
+  setDoc,
 } from 'firebase/firestore';
 import type { SnapshotOptions } from 'firebase/firestore';
 import {
@@ -21,7 +21,7 @@ import {
   deleteObject,
   listAll,
   uploadBytesResumable,
-  type StorageReference
+  type StorageReference,
 } from 'firebase/storage';
 import { db, storage } from '../firebase/config';
 import { generateSafeId, generateStructuredCourseId } from '../utils/idGenerator';
@@ -91,7 +91,7 @@ const courseConverter = {
       isPublished: course.isPublished,
       isPinned: course.isPinned || false,
       createdAt: Timestamp.fromDate(course.createdAt),
-      updatedAt: Timestamp.fromDate(course.updatedAt)
+      updatedAt: Timestamp.fromDate(course.updatedAt),
     };
   },
   fromFirestore: (snapshot: DocumentSnapshot, options: SnapshotOptions) => {
@@ -105,12 +105,17 @@ const courseConverter = {
       category: data.category,
       thumbnailUrl: data.thumbnailUrl,
       isActive: data.isActive !== undefined ? data.isActive : true, // Backward compatibility
-      isPublished: data.isPublished !== undefined ? data.isPublished : data.isActive !== undefined ? data.isActive : true, // Use isPublished if available, fallback to isActive, default to true
+      isPublished:
+        data.isPublished !== undefined
+          ? data.isPublished
+          : data.isActive !== undefined
+            ? data.isActive
+            : true, // Use isPublished if available, fallback to isActive, default to true
       isPinned: data.isPinned || false,
       createdAt: data.createdAt.toDate(),
-      updatedAt: data.updatedAt.toDate()
+      updatedAt: data.updatedAt.toDate(),
     } as Course;
-  }
+  },
 };
 
 // Firestore converter for Module
@@ -119,7 +124,14 @@ const moduleConverter = {
     console.log('Converting module to Firestore format:', module);
 
     // Create a properly structured content object with arrays
-    let content = module.content || { videos: [], notes: [], pdfs: [], images: [], audios: [], links: [] };
+    let content = module.content || {
+      videos: [],
+      notes: [],
+      pdfs: [],
+      images: [],
+      audios: [],
+      links: [],
+    };
 
     // Ensure each content array exists
     content = {
@@ -128,7 +140,7 @@ const moduleConverter = {
       pdfs: content.pdfs || [],
       images: content.images || [],
       audios: content.audios || [],
-      links: content.links || []
+      links: content.links || [],
     };
 
     return {
@@ -140,7 +152,7 @@ const moduleConverter = {
       isPublished: module.isPublished,
       prerequisites: module.prerequisites,
       createdAt: Timestamp.fromDate(module.createdAt),
-      updatedAt: Timestamp.fromDate(module.updatedAt)
+      updatedAt: Timestamp.fromDate(module.updatedAt),
     };
   },
   fromFirestore: (snapshot: DocumentSnapshot, options: SnapshotOptions) => {
@@ -150,7 +162,14 @@ const moduleConverter = {
     console.log('Converting Firestore data to module:', data);
 
     // Ensure content structure exists and each array is initialized
-    let content = data.content || { videos: [], notes: [], pdfs: [], images: [], audios: [], links: [] };
+    let content = data.content || {
+      videos: [],
+      notes: [],
+      pdfs: [],
+      images: [],
+      audios: [],
+      links: [],
+    };
 
     content = {
       videos: content.videos || [],
@@ -158,7 +177,7 @@ const moduleConverter = {
       pdfs: content.pdfs || [],
       images: content.images || [],
       audios: content.audios || [],
-      links: content.links || []
+      links: content.links || [],
     };
 
     const result = {
@@ -171,12 +190,12 @@ const moduleConverter = {
       isPublished: data.isPublished,
       prerequisites: data.prerequisites,
       createdAt: data.createdAt.toDate(),
-      updatedAt: data.updatedAt.toDate()
+      updatedAt: data.updatedAt.toDate(),
     } as Module;
 
     console.log('Converted module object:', result);
     return result;
-  }
+  },
 };
 
 // Course functions
@@ -236,16 +255,23 @@ export const getCourseById = async (id: string): Promise<Course | null> => {
   }
 };
 
-export const createCourse = async (courseData: Omit<Course, 'id' | 'createdAt' | 'updatedAt'>): Promise<Course> => {
+export const createCourse = async (
+  courseData: Omit<Course, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<Course> => {
   try {
     const course = {
       ...courseData,
       // Ensure both fields are set for new courses
       isActive: courseData.isActive !== undefined ? courseData.isActive : true,
-      isPublished: courseData.isPublished !== undefined ? courseData.isPublished : courseData.isActive !== undefined ? courseData.isActive : true,
+      isPublished:
+        courseData.isPublished !== undefined
+          ? courseData.isPublished
+          : courseData.isActive !== undefined
+            ? courseData.isActive
+            : true,
       isPinned: courseData.isPinned || false, // Default to unpinned for new courses
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     // Generate a custom ID for the course based on category
@@ -257,7 +283,7 @@ export const createCourse = async (courseData: Omit<Course, 'id' | 'createdAt' |
 
     return {
       id: courseId,
-      ...course
+      ...course,
     };
   } catch (error) {
     console.error('Error creating course:', error);
@@ -265,14 +291,17 @@ export const createCourse = async (courseData: Omit<Course, 'id' | 'createdAt' |
   }
 };
 
-export const updateCourse = async (id: string, courseData: Partial<Omit<Course, 'id' | 'createdAt' | 'updatedAt'>>): Promise<void> => {
+export const updateCourse = async (
+  id: string,
+  courseData: Partial<Omit<Course, 'id' | 'createdAt' | 'updatedAt'>>
+): Promise<void> => {
   try {
     const courseRef = doc(db, 'courses', id);
 
     // Ensure both fields are updated when one is changed
     const updateData: Record<string, unknown> = {
       ...courseData,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     // Sync isActive and isPublished fields
@@ -319,7 +348,7 @@ export const deleteCourse = async (id: string): Promise<void> => {
     await updateDoc(courseRef, {
       isActive: false,
       isPublished: false,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
   } catch (error) {
     console.error('Error deleting course:', error);
@@ -400,12 +429,14 @@ export const getModuleById = async (id: string): Promise<Module | null> => {
   }
 };
 
-export const createModule = async (moduleData: Omit<Module, 'id' | 'createdAt' | 'updatedAt'>): Promise<Module> => {
+export const createModule = async (
+  moduleData: Omit<Module, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<Module> => {
   try {
     const newModule = {
       ...moduleData,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     // Generate a safe module ID
@@ -419,14 +450,16 @@ export const createModule = async (moduleData: Omit<Module, 'id' | 'createdAt' |
     // This will trigger the notifyCourseUpdate Cloud Function which detects module additions
     const courseRef = doc(db, 'courses', moduleData.courseId);
     await updateDoc(courseRef, {
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
 
-    console.log(`✅ Module ${moduleId} created and course ${moduleData.courseId} updated for notification trigger`);
+    console.log(
+      `✅ Module ${moduleId} created and course ${moduleData.courseId} updated for notification trigger`
+    );
 
     return {
       id: moduleId,
-      ...newModule
+      ...newModule,
     };
   } catch (error) {
     console.error('Error creating module:', error);
@@ -434,7 +467,10 @@ export const createModule = async (moduleData: Omit<Module, 'id' | 'createdAt' |
   }
 };
 
-export const updateModule = async (id: string, moduleData: Partial<Omit<Module, 'id' | 'createdAt' | 'updatedAt'>>): Promise<void> => {
+export const updateModule = async (
+  id: string,
+  moduleData: Partial<Omit<Module, 'id' | 'createdAt' | 'updatedAt'>>
+): Promise<void> => {
   try {
     const moduleRef = doc(db, 'modules', id);
 
@@ -448,7 +484,7 @@ export const updateModule = async (id: string, moduleData: Partial<Omit<Module, 
         pdfs: moduleData.content.pdfs || [],
         images: moduleData.content.images || [],
         audios: moduleData.content.audios || [],
-        links: moduleData.content.links || []
+        links: moduleData.content.links || [],
       };
 
       console.log('Normalized content structure:', moduleData.content);
@@ -456,7 +492,7 @@ export const updateModule = async (id: string, moduleData: Partial<Omit<Module, 
 
     await updateDoc(moduleRef, {
       ...moduleData,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
 
     console.log('Module updated successfully:', id);
@@ -487,10 +523,12 @@ export const deleteModule = async (id: string): Promise<void> => {
     if (courseId) {
       const courseRef = doc(db, 'courses', courseId);
       await updateDoc(courseRef, {
-        updatedAt: new Date()
+        updatedAt: new Date(),
       });
 
-      console.log(`✅ Module ${id} deleted and course ${courseId} updated for notification trigger`);
+      console.log(
+        `✅ Module ${id} deleted and course ${courseId} updated for notification trigger`
+      );
     }
   } catch (error) {
     console.error('Error deleting module:', error);
@@ -501,7 +539,12 @@ export const deleteModule = async (id: string): Promise<void> => {
 // Content functions
 
 // Create text-based note
-export const createTextNote = async (moduleId: string, title: string, text: string, isOneTimeView = false): Promise<ContentItem> => {
+export const createTextNote = async (
+  moduleId: string,
+  title: string,
+  text: string,
+  isOneTimeView = false
+): Promise<ContentItem> => {
   try {
     console.log(`Creating text note for module ${moduleId}`);
 
@@ -525,7 +568,7 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
       order: moduleData.content?.notes?.length || 0, // Set order to end of list
       isPublished: true, // Default to published
       isOneTimeView: isOneTimeView ?? false,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     // Initialize content structure
@@ -535,7 +578,7 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
       pdfs: Array.isArray(moduleData.content?.pdfs) ? [...moduleData.content.pdfs] : [],
       images: Array.isArray(moduleData.content?.images) ? [...moduleData.content.images] : [],
       audios: Array.isArray(moduleData.content?.audios) ? [...moduleData.content.audios] : [],
-      links: Array.isArray(moduleData.content?.links) ? [...moduleData.content.links] : []
+      links: Array.isArray(moduleData.content?.links) ? [...moduleData.content.links] : [],
     };
 
     // Add the new note
@@ -553,7 +596,8 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
         order: item.order ?? index,
         isPublished: item.isPublished ?? true,
         isOneTimeView: item.isOneTimeView ?? false,
-        createdAt: item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt
+        createdAt:
+          item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt,
       };
       if (item.url !== undefined) normalized.url = item.url;
       if (item.text !== undefined) normalized.text = item.text;
@@ -565,7 +609,7 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
       notes: content.notes.map(normalizeItem),
       pdfs: content.pdfs.map(normalizeItem),
       images: content.images.map(normalizeItem),
-      audios: content.audios.map(normalizeItem)
+      audios: content.audios.map(normalizeItem),
     };
 
     // Update the module document
@@ -573,7 +617,7 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
 
     await updateDoc(moduleRef, {
       content: normalizedContent,
-      updatedAt: Timestamp.fromDate(new Date())
+      updatedAt: Timestamp.fromDate(new Date()),
     });
 
     console.log(`✅ Successfully created text note for module ${moduleId}`);
@@ -584,7 +628,14 @@ export const createTextNote = async (moduleId: string, title: string, text: stri
   }
 };
 
-export const uploadContent = async (courseId: string, moduleId: string, file: File, type: 'video' | 'note' | 'pdf' | 'image' | 'audio', title: string, description?: string): Promise<ContentItem> => {
+export const uploadContent = async (
+  courseId: string,
+  moduleId: string,
+  file: File,
+  type: 'video' | 'note' | 'pdf' | 'image' | 'audio',
+  title: string,
+  description?: string
+): Promise<ContentItem> => {
   try {
     console.log(`Starting upload of ${type} for module ${moduleId} in course ${courseId}`);
     console.log(`File details:`, { name: file.name, type: file.type, size: file.size });
@@ -600,10 +651,15 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
     const safeFileName = `${type}_${timestamp}_${safeId}_${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${fileExtension}`;
 
     // Use the path structure that matches the security rules and stores files in module folders
-    const storageRef = ref(storage, `courses/${courseId}/modules/${moduleId}/${type}s/${safeFileName}`);
+    const storageRef = ref(
+      storage,
+      `courses/${courseId}/modules/${moduleId}/${type}s/${safeFileName}`
+    );
 
     // Upload the file
-    console.log(`Uploading ${type} to courses/${courseId}/modules/${moduleId}/${type}s/${safeFileName}`);
+    console.log(
+      `Uploading ${type} to courses/${courseId}/modules/${moduleId}/${type}s/${safeFileName}`
+    );
     await uploadBytes(storageRef, file);
 
     // Get the download URL
@@ -630,11 +686,12 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
       pdfs: Array.isArray(moduleData.content?.pdfs) ? moduleData.content.pdfs : [],
       images: Array.isArray(moduleData.content?.images) ? moduleData.content.images : [],
       audios: Array.isArray(moduleData.content?.audios) ? moduleData.content.audios : [],
-      links: Array.isArray(moduleData.content?.links) ? moduleData.content.links : []
+      links: Array.isArray(moduleData.content?.links) ? moduleData.content.links : [],
     };
 
     // Get the current count for the content type to set order
-    const contentTypeKey = `${type}s` as 'videos' | 'notes' | 'pdfs' | 'images' | 'audios' | 'links';
+    const contentTypeKey = `${type}s` as
+      'videos' | 'notes' | 'pdfs' | 'images' | 'audios' | 'links';
     const currentCount = content[contentTypeKey].length;
 
     const contentItem: ContentItem = {
@@ -645,7 +702,7 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
       type,
       order: currentCount, // Set order to end of current list
       isPublished: true, // Default to published
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     console.log(`Created content item:`, contentItem);
@@ -665,7 +722,8 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
         order: item.order ?? index,
         isPublished: item.isPublished ?? true,
         isOneTimeView: item.isOneTimeView ?? false,
-        createdAt: item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt
+        createdAt:
+          item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt,
       };
       if (item.url !== undefined) normalized.url = item.url;
       if (item.text !== undefined) normalized.text = item.text;
@@ -677,7 +735,7 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
       notes: content.notes.map(normalizeItem),
       pdfs: content.pdfs.map(normalizeItem),
       images: content.images.map(normalizeItem),
-      audios: content.audios.map(normalizeItem)
+      audios: content.audios.map(normalizeItem),
     };
 
     // Update the module document directly without the converter
@@ -686,7 +744,7 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
 
     await updateDoc(moduleDocRef, {
       content: normalizedContent,
-      updatedAt: Timestamp.fromDate(new Date())
+      updatedAt: Timestamp.fromDate(new Date()),
     });
 
     return contentItem;
@@ -696,22 +754,33 @@ export const uploadContent = async (courseId: string, moduleId: string, file: Fi
     // Check for specific Firebase storage errors
     const err = error as { code?: string; message?: string };
     if (err.code === 'storage/unauthorized') {
-      throw new Error(`Permission denied: You don't have permission to upload to this location. Please check your authentication and storage rules.`);
+      throw new Error(
+        `Permission denied: You don't have permission to upload to this location. Please check your authentication and storage rules.`
+      );
     } else if (err.code === 'storage/canceled') {
       throw new Error('Upload was canceled');
     } else if (err.code === 'storage/unknown') {
-      throw new Error(`Unknown error occurred during upload. Please try again. Details: ${err.message}`);
+      throw new Error(
+        `Unknown error occurred during upload. Please try again. Details: ${err.message}`
+      );
     }
 
     throw error;
   }
 };
 
-export const deleteContent = async (courseId: string, moduleId: string, type: 'video' | 'note' | 'pdf' | 'image' | 'audio', fileUrl: string): Promise<void> => {
+export const deleteContent = async (
+  courseId: string,
+  moduleId: string,
+  type: 'video' | 'note' | 'pdf' | 'image' | 'audio',
+  fileUrl: string
+): Promise<void> => {
   try {
     // Skip file deletion for text-based content (notes without URLs)
     if (!fileUrl || fileUrl.trim() === '') {
-      console.log(`Skipping file deletion for ${type} - no URL provided (likely text-based content)`);
+      console.log(
+        `Skipping file deletion for ${type} - no URL provided (likely text-based content)`
+      );
       return;
     }
 
@@ -797,9 +866,8 @@ export const checkUserActiveSubscription = async (userId: string): Promise<boole
     // the effective end date so that an exam date set before the regular
     // endDate correctly cuts off access.
     const now = new Date();
-    const hasActiveSubscription = subscriptions.some(subscription => {
-      return subscription.status === 'active' &&
-        getEffectiveEndDate(subscription) > now;
+    const hasActiveSubscription = subscriptions.some((subscription) => {
+      return subscription.status === 'active' && getEffectiveEndDate(subscription) > now;
     });
 
     return hasActiveSubscription;
@@ -857,7 +925,9 @@ export const bulkAssignCourse = async (
     let failCount = 0;
     const failedUsers: Array<{ userId: string; reason: string }> = [];
 
-    console.log(`Starting optimized bulk assignment of course ${courseId} to ${userIds.length} users`);
+    console.log(
+      `Starting optimized bulk assignment of course ${courseId} to ${userIds.length} users`
+    );
 
     // Step 1: Batch fetch all user documents
     console.log('Fetching user documents...');
@@ -903,7 +973,7 @@ export const bulkAssignCourse = async (
           failCount++;
           failedUsers.push({
             userId,
-            reason: 'User not found'
+            reason: 'User not found',
           });
           continue;
         }
@@ -913,7 +983,7 @@ export const bulkAssignCourse = async (
           failCount++;
           failedUsers.push({
             userId,
-            reason: 'No active subscription'
+            reason: 'No active subscription',
           });
           continue;
         }
@@ -934,16 +1004,15 @@ export const bulkAssignCourse = async (
 
         batch.update(userRef, {
           assignedCourseIds: updatedCourseIds,
-          updatedAt: new Date()
+          updatedAt: new Date(),
         });
 
         validUpdates.push(userId);
-
       } catch (error) {
         failCount++;
         failedUsers.push({
           userId,
-          reason: error instanceof Error ? error.message : 'Unknown error'
+          reason: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
@@ -970,14 +1039,18 @@ export const bulkAssignCourse = async (
       });
 
       // Don't wait for custom claims - they can complete in background
-      Promise.all(claimsPromises).then(() => {
-        console.log('Custom claims updates completed');
-      }).catch((error) => {
-        console.warn('Some custom claims updates failed:', error);
-      });
+      Promise.all(claimsPromises)
+        .then(() => {
+          console.log('Custom claims updates completed');
+        })
+        .catch((error) => {
+          console.warn('Some custom claims updates failed:', error);
+        });
     }
 
-    console.log(`Optimized bulk assignment completed: ${successCount} successful, ${failCount} failed`);
+    console.log(
+      `Optimized bulk assignment completed: ${successCount} successful, ${failCount} failed`
+    );
 
     // Step 6: Send notifications for newly assigned users (if requested)
     let notificationResult = null;
@@ -986,13 +1059,14 @@ export const bulkAssignCourse = async (
         console.log(`Sending notifications for ${validUpdates.length} newly assigned users...`);
 
         // Import notification service dynamically to avoid circular dependencies
-        const { sendCourseAssignmentNotifications } = await import('./courseAssignmentNotificationService');
+        const { sendCourseAssignmentNotifications } =
+          await import('./courseAssignmentNotificationService');
 
         // Send notifications for the newly assigned users
         notificationResult = await sendCourseAssignmentNotifications(
           courseId,
           validUpdates, // Only users who were actually assigned (not those who already had it)
-          validUpdates  // These are all newly assigned
+          validUpdates // These are all newly assigned
         );
 
         console.log('Bulk notification result:', notificationResult);
@@ -1001,7 +1075,10 @@ export const bulkAssignCourse = async (
         // Don't fail the entire operation if notifications fail
         notificationResult = {
           success: false,
-          error: notificationError instanceof Error ? notificationError.message : 'Unknown notification error'
+          error:
+            notificationError instanceof Error
+              ? notificationError.message
+              : 'Unknown notification error',
         };
       }
     }
@@ -1010,9 +1087,8 @@ export const bulkAssignCourse = async (
       successCount,
       failCount,
       failedUsers,
-      notificationResult
+      notificationResult,
     };
-
   } catch (error) {
     console.error('Error in optimized bulk course assignment:', error);
     throw error;
@@ -1020,7 +1096,10 @@ export const bulkAssignCourse = async (
 };
 
 // Get modules for a specific course that a user has access to
-export const getAccessibleModulesByCourseId = async (userId: string, courseId: string): Promise<Module[]> => {
+export const getAccessibleModulesByCourseId = async (
+  userId: string,
+  courseId: string
+): Promise<Module[]> => {
   try {
     // First check if user has access to this course
     const hasAccess = await hasAccessToCourse(userId, courseId);
@@ -1050,8 +1129,8 @@ export const getModuleStatsByCourseId = async (courseId: string): Promise<Module
 
     const stats: ModuleStats = {
       total: modules.length,
-      published: modules.filter(module => module.isPublished).length,
-      draft: modules.filter(module => !module.isPublished).length
+      published: modules.filter((module) => module.isPublished).length,
+      draft: modules.filter((module) => !module.isPublished).length,
     };
 
     return stats;
@@ -1062,7 +1141,9 @@ export const getModuleStatsByCourseId = async (courseId: string): Promise<Module
 };
 
 // Get module statistics for multiple courses (for better performance when loading course list)
-export const getModuleStatsForCourses = async (courseIds: string[]): Promise<Record<string, ModuleStats>> => {
+export const getModuleStatsForCourses = async (
+  courseIds: string[]
+): Promise<Record<string, ModuleStats>> => {
   try {
     const statsPromises = courseIds.map(async (courseId) => {
       const stats = await getModuleStatsByCourseId(courseId);
@@ -1091,7 +1172,10 @@ export const getModuleStatsForCourses = async (courseIds: string[]): Promise<Rec
  * @param moduleId The ID of the module to delete
  * @returns Promise that resolves when deletion is complete
  */
-export const permanentlyDeleteModule = async (courseId: string, moduleId: string): Promise<void> => {
+export const permanentlyDeleteModule = async (
+  courseId: string,
+  moduleId: string
+): Promise<void> => {
   try {
     // Step 1: Get the module to access its content
     const targetModule = await getModuleById(moduleId);
@@ -1175,7 +1259,7 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
             const { items } = await listAll(folderRef);
 
             // Delete each file in the folder
-            const deletePromises = items.map(item => deleteObject(item));
+            const deletePromises = items.map((item) => deleteObject(item));
             await Promise.all(deletePromises);
 
             console.log(`Deleted all files in ${folderRef.fullPath}`);
@@ -1190,7 +1274,6 @@ export const permanentlyDeleteModule = async (courseId: string, moduleId: string
         await deleteFilesInFolder(pdfsFolderRef);
         await deleteFilesInFolder(imagesFolderRef);
         await deleteFilesInFolder(audiosFolderRef);
-
       } catch (folderError) {
         console.warn('Error during folder deletion approach:', folderError);
       }
@@ -1273,14 +1356,14 @@ export const permanentlyDeleteCourse = async (courseId: string): Promise<void> =
           const result = await listAll(folderRef);
 
           // Delete all files in this folder
-          const fileDeletePromises = result.items.map(fileRef => {
+          const fileDeletePromises = result.items.map((fileRef) => {
             return deleteObject(fileRef)
               .then(() => console.log(`Deleted file: ${fileRef.fullPath}`))
-              .catch(error => console.warn(`Error deleting file ${fileRef.fullPath}:`, error));
+              .catch((error) => console.warn(`Error deleting file ${fileRef.fullPath}:`, error));
           });
 
           // Recursively delete subfolders
-          const folderDeletePromises = result.prefixes.map(subFolderRef =>
+          const folderDeletePromises = result.prefixes.map((subFolderRef) =>
             deleteFolder(subFolderRef)
           );
 
@@ -1313,8 +1396,9 @@ export const permanentlyDeleteCourse = async (courseId: string): Promise<void> =
 
       usersWithCourse.forEach((userDoc) => {
         const userData = userDoc.data();
-        const updatedCourseIds = (userData.assignedCourseIds || [])
-          .filter((id: string) => id !== courseId);
+        const updatedCourseIds = (userData.assignedCourseIds || []).filter(
+          (id: string) => id !== courseId
+        );
 
         batch.update(userDoc.ref, { assignedCourseIds: updatedCourseIds });
       });
@@ -1346,7 +1430,9 @@ export const uploadContentWithProgress = async (
   isOneTimeView = false
 ): Promise<ContentItem> => {
   try {
-    console.log(`Starting optimized upload of ${type} for module ${moduleId} in course ${courseId}`);
+    console.log(
+      `Starting optimized upload of ${type} for module ${moduleId} in course ${courseId}`
+    );
 
     // Create a safe filename with timestamp and sanitized title
     const timestamp = Date.now();
@@ -1355,13 +1441,17 @@ export const uploadContentWithProgress = async (
     const safeFileName = `${type}_${timestamp}_${safeId}_${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${fileExtension}`;
 
     // Use the path structure that matches the security rules
-    const storageRef = ref(storage, `courses/${courseId}/modules/${moduleId}/${type}s/${safeFileName}`);
+    const storageRef = ref(
+      storage,
+      `courses/${courseId}/modules/${moduleId}/${type}s/${safeFileName}`
+    );
 
     // Upload the file with progress tracking
     const uploadTask = uploadBytesResumable(storageRef, file);
 
     return new Promise<ContentItem>((resolve, reject) => {
-      uploadTask.on('state_changed',
+      uploadTask.on(
+        'state_changed',
         (snapshot) => {
           // Progress tracking
           const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
@@ -1391,9 +1481,11 @@ export const uploadContentWithProgress = async (
             }
 
             const moduleData = moduleSnap.data();
-            const contentTypeKey = `${type}s` as 'videos' | 'notes' | 'pdfs' | 'images' | 'audios' | 'links';
-            const currentCount = Array.isArray(moduleData.content?.[contentTypeKey]) ?
-              moduleData.content[contentTypeKey].length : 0;
+            const contentTypeKey = `${type}s` as
+              'videos' | 'notes' | 'pdfs' | 'images' | 'audios' | 'links';
+            const currentCount = Array.isArray(moduleData.content?.[contentTypeKey])
+              ? moduleData.content[contentTypeKey].length
+              : 0;
 
             const contentItem: ContentItem = {
               id: contentId,
@@ -1404,7 +1496,7 @@ export const uploadContentWithProgress = async (
               order: currentCount, // Set order to end of current list
               isPublished: true, // Default to published
               isOneTimeView: isOneTimeView ?? false,
-              createdAt: new Date()
+              createdAt: new Date(),
             };
 
             // Save the content item to the module (same as uploadContent function)
@@ -1417,7 +1509,7 @@ export const uploadContentWithProgress = async (
               pdfs: Array.isArray(moduleData.content?.pdfs) ? moduleData.content.pdfs : [],
               images: Array.isArray(moduleData.content?.images) ? moduleData.content.images : [],
               audios: Array.isArray(moduleData.content?.audios) ? moduleData.content.audios : [],
-              links: Array.isArray(moduleData.content?.links) ? moduleData.content.links : []
+              links: Array.isArray(moduleData.content?.links) ? moduleData.content.links : [],
             };
 
             // Add the new content item to the appropriate array
@@ -1435,7 +1527,10 @@ export const uploadContentWithProgress = async (
                 order: item.order ?? index,
                 isPublished: item.isPublished ?? true,
                 isOneTimeView: item.isOneTimeView ?? false,
-                createdAt: item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt
+                createdAt:
+                  item.createdAt instanceof Date
+                    ? Timestamp.fromDate(item.createdAt)
+                    : item.createdAt,
               };
               if (item.url !== undefined) normalized.url = item.url;
               if (item.text !== undefined) normalized.text = item.text;
@@ -1448,7 +1543,7 @@ export const uploadContentWithProgress = async (
               pdfs: content.pdfs.map(normalizeItem),
               images: content.images.map(normalizeItem),
               audios: content.audios.map(normalizeItem),
-              links: content.links.map(normalizeItem)
+              links: content.links.map(normalizeItem),
             };
 
             // Update the module document
@@ -1457,7 +1552,7 @@ export const uploadContentWithProgress = async (
 
             await updateDoc(moduleDocRef, {
               content: normalizedContent,
-              updatedAt: Timestamp.fromDate(new Date())
+              updatedAt: Timestamp.fromDate(new Date()),
             });
 
             console.log(`✅ Successfully saved ${type} to module ${moduleId}`);
@@ -1483,7 +1578,12 @@ export const uploadContentWithProgress = async (
 export const uploadMultipleContentWithProgress = async (
   courseId: string,
   moduleId: string,
-  files: Array<{ file: File; type: 'video' | 'note' | 'pdf' | 'image' | 'audio'; title: string; description?: string }>,
+  files: Array<{
+    file: File;
+    type: 'video' | 'note' | 'pdf' | 'image' | 'audio';
+    title: string;
+    description?: string;
+  }>,
   onProgress?: UploadProgressCallback,
   onComplete?: UploadCompletionCallback
 ): Promise<{ success: ContentItem[]; failed: Array<{ file: File; error: string }> }> => {
@@ -1507,8 +1607,8 @@ export const uploadMultipleContentWithProgress = async (
         return {
           failed: {
             file,
-            error: error instanceof Error ? error.message : 'Unknown error'
-          }
+            error: error instanceof Error ? error.message : 'Unknown error',
+          },
         };
       }
     })
@@ -1527,7 +1627,7 @@ export const uploadMultipleContentWithProgress = async (
     } else {
       failed.push({
         file: files[index].file,
-        error: result.reason?.message || 'Upload failed'
+        error: result.reason?.message || 'Upload failed',
       });
     }
   });
@@ -1561,26 +1661,27 @@ export const batchUpdateModuleContent = async (
       pdfs: Array.isArray(moduleData.content?.pdfs) ? [...moduleData.content.pdfs] : [],
       images: Array.isArray(moduleData.content?.images) ? [...moduleData.content.images] : [],
       audios: Array.isArray(moduleData.content?.audios) ? [...moduleData.content.audios] : [],
-      links: Array.isArray(moduleData.content?.links) ? [...moduleData.content.links] : []
+      links: Array.isArray(moduleData.content?.links) ? [...moduleData.content.links] : [],
     };
 
     // Add new content items to appropriate arrays
-    contentItems.forEach(item => {
-      const contentTypeKey = `${item.type}s` as 'videos' | 'notes' | 'pdfs' | 'images' | 'audios' | 'links';
+    contentItems.forEach((item) => {
+      const contentTypeKey = `${item.type}s` as
+        'videos' | 'notes' | 'pdfs' | 'images' | 'audios' | 'links';
       content[contentTypeKey].push({
         id: item.id,
         title: item.title,
         description: item.description || '',
         url: item.url,
         type: item.type,
-        createdAt: Timestamp.fromDate(item.createdAt)
+        createdAt: Timestamp.fromDate(item.createdAt),
       });
     });
 
     // Update the module with all new content at once
     await updateDoc(moduleRef, {
       content: content,
-      updatedAt: Timestamp.fromDate(new Date())
+      updatedAt: Timestamp.fromDate(new Date()),
     });
 
     console.log(`✅ Successfully batch updated module ${moduleId}`);
@@ -1598,12 +1699,15 @@ export const updateContentOrder = async (
 ): Promise<void> => {
   try {
     console.log(`🔄 updateContentOrder: Starting update for ${contentType} in module ${moduleId}`);
-    console.log(`📋 Received ${reorderedItems.length} items to reorder:`, reorderedItems.map((item, index) => ({
-      id: item.id,
-      title: item.title,
-      order: item.order,
-      newPosition: index
-    })));
+    console.log(
+      `📋 Received ${reorderedItems.length} items to reorder:`,
+      reorderedItems.map((item, index) => ({
+        id: item.id,
+        title: item.title,
+        order: item.order,
+        newPosition: index,
+      }))
+    );
 
     // Get current module data
     const moduleRef = doc(db, 'modules', moduleId);
@@ -1614,7 +1718,14 @@ export const updateContentOrder = async (
     }
 
     const moduleData = moduleSnap.data();
-    console.log(`📖 Current module data for ${contentType}:`, moduleData.content?.[contentType]?.map((item: ContentItem) => ({ id: item.id, title: item.title, order: item.order })));
+    console.log(
+      `📖 Current module data for ${contentType}:`,
+      moduleData.content?.[contentType]?.map((item: ContentItem) => ({
+        id: item.id,
+        title: item.title,
+        order: item.order,
+      }))
+    );
 
     // Initialize content structure with current data
     const content = {
@@ -1623,7 +1734,7 @@ export const updateContentOrder = async (
       pdfs: Array.isArray(moduleData.content?.pdfs) ? [...moduleData.content.pdfs] : [],
       images: Array.isArray(moduleData.content?.images) ? [...moduleData.content.images] : [],
       audios: Array.isArray(moduleData.content?.audios) ? [...moduleData.content.audios] : [],
-      links: Array.isArray(moduleData.content?.links) ? [...moduleData.content.links] : []
+      links: Array.isArray(moduleData.content?.links) ? [...moduleData.content.links] : [],
     };
 
     // Update the specific content type with new order and order numbers
@@ -1634,7 +1745,8 @@ export const updateContentOrder = async (
         description: item.description || '',
         type: item.type,
         order: index, // Set order based on position in array
-        createdAt: item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt
+        createdAt:
+          item.createdAt instanceof Date ? Timestamp.fromDate(item.createdAt) : item.createdAt,
       };
 
       // Conditionally add url and text fields if they exist
@@ -1657,12 +1769,19 @@ export const updateContentOrder = async (
       return updatedItem;
     });
 
-    console.log(`💾 Final ${contentType} content before database update:`, content[contentType].map((item: Record<string, unknown>) => ({ id: item.id, title: item.title, order: item.order })));
+    console.log(
+      `💾 Final ${contentType} content before database update:`,
+      content[contentType].map((item: Record<string, unknown>) => ({
+        id: item.id,
+        title: item.title,
+        order: item.order,
+      }))
+    );
 
     // Update the module document
     await updateDoc(moduleRef, {
       content: content,
-      updatedAt: Timestamp.fromDate(new Date())
+      updatedAt: Timestamp.fromDate(new Date()),
     });
 
     console.log(`✅ Successfully updated ${contentType} order for module ${moduleId}`);
@@ -1671,7 +1790,14 @@ export const updateContentOrder = async (
     const updatedModuleSnap = await getDoc(moduleRef);
     if (updatedModuleSnap.exists()) {
       const updatedData = updatedModuleSnap.data();
-      console.log(`🔍 Verification - Updated ${contentType} in database:`, updatedData.content?.[contentType]?.map((item: ContentItem) => ({ id: item.id, title: item.title, order: item.order })));
+      console.log(
+        `🔍 Verification - Updated ${contentType} in database:`,
+        updatedData.content?.[contentType]?.map((item: ContentItem) => ({
+          id: item.id,
+          title: item.title,
+          order: item.order,
+        }))
+      );
     }
   } catch (error) {
     console.error('Error updating content order:', error);
@@ -1725,4 +1851,4 @@ export const clearOneTimeViewRecords = async (contentId: string): Promise<number
     // Don't throw — this is a best-effort cleanup; the toggle itself should still succeed.
     return 0;
   }
-}; 
+};

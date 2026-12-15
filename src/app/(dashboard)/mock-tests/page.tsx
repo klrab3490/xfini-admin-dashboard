@@ -2,15 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import {
-  Plus,
-  RefreshCw,
-  FileQuestion,
-  BarChart3,
-  History,
-  Flag,
-  Eye,
-} from 'lucide-react';
+import { Plus, RefreshCw, FileQuestion, BarChart3, History, Flag, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { getTests } from '@/services/mockTestService';
 import type { MockTest } from '@/types/mockTest';
@@ -64,26 +56,46 @@ export default function MockTestDashboardPage() {
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/mock-tests/questions" />}>
-                <FileQuestion className="mr-2 h-4 w-4" />
-                Question Bank
-              </Button>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/mock-tests/attempts" />}>
-                <History className="mr-2 h-4 w-4" />
-                Attempts
-              </Button>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/mock-tests/analytics" />}>
-                <BarChart3 className="mr-2 h-4 w-4" />
-                Analytics
-              </Button>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/mock-tests/reports" />}>
-                <Flag className="mr-2 h-4 w-4" />
-                Reports
-              </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/mock-tests/questions" />}
+            >
+              <FileQuestion className="mr-2 h-4 w-4" />
+              Question Bank
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/mock-tests/attempts" />}
+            >
+              <History className="mr-2 h-4 w-4" />
+              Attempts
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/mock-tests/analytics" />}
+            >
+              <BarChart3 className="mr-2 h-4 w-4" />
+              Analytics
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/mock-tests/reports" />}
+            >
+              <Flag className="mr-2 h-4 w-4" />
+              Reports
+            </Button>
             <Button size="sm" nativeButton={false} render={<Link href="/mock-tests/tests/new" />}>
-                <Plus className="mr-2 h-4 w-4" />
-                New Test
-              </Button>
+              <Plus className="mr-2 h-4 w-4" />
+              New Test
+            </Button>
           </div>
         </div>
 
@@ -124,17 +136,20 @@ export default function MockTestDashboardPage() {
                         <TableCell>{test.tag || '—'}</TableCell>
                         <TableCell>{test.durationMinutes} min</TableCell>
                         <TableCell>
-                          <Badge
-                            variant={test.status === 'published' ? 'default' : 'secondary'}
-                          >
+                          <Badge variant={test.status === 'published' ? 'default' : 'secondary'}>
                             {test.status}
                           </Badge>
                         </TableCell>
                         <TableCell>{test.stats?.attempts ?? 0}</TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/mock-tests/tests/${test.id}`} />}>
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            nativeButton={false}
+                            render={<Link href={`/mock-tests/tests/${test.id}`} />}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))

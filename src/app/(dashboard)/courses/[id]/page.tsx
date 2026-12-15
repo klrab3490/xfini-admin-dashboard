@@ -3,15 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  Plus,
-  Pencil,
-  Trash2,
-  FolderOpen,
-  GripVertical,
-  Loader2,
-} from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, FolderOpen, GripVertical, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   getCourseById,
@@ -131,17 +123,20 @@ export default function CourseDetailPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/courses" />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/courses" />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <div>
               {loading ? (
                 <Skeleton className="h-7 w-48" />
               ) : (
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight">
-                    {course?.title || 'Course'}
-                  </h1>
+                  <h1 className="text-2xl font-bold tracking-tight">{course?.title || 'Course'}</h1>
                   {course && (
                     <Badge variant={course.isPublished ? 'default' : 'secondary'}>
                       {course.isPublished ? 'Published' : 'Draft'}
@@ -157,10 +152,15 @@ export default function CourseDetailPage() {
 
           {isAdmin && (
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/courses/${courseId}/edit`} />}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Edit Course
-                </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link href={`/courses/${courseId}/edit`} />}
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit Course
+              </Button>
               <Button size="sm" onClick={() => setAddOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Module
@@ -172,7 +172,9 @@ export default function CourseDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle>Modules ({modules.length})</CardTitle>
-            <CardDescription>Click a module to manage its videos, notes, PDFs, and media.</CardDescription>
+            <CardDescription>
+              Click a module to manage its videos, notes, PDFs, and media.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -203,9 +205,7 @@ export default function CourseDetailPage() {
                       className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/40"
                     >
                       <div
-                        onClick={() =>
-                          router.push(`/courses/${courseId}/modules/${mod.id}`)
-                        }
+                        onClick={() => router.push(`/courses/${courseId}/modules/${mod.id}`)}
                         className="flex flex-1 cursor-pointer items-center gap-3"
                       >
                         <GripVertical className="h-4 w-4 text-muted-foreground" />
@@ -270,11 +270,7 @@ export default function CourseDetailPage() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <Label htmlFor="modPub">Published</Label>
-              <Switch
-                id="modPub"
-                checked={modPublished}
-                onCheckedChange={setModPublished}
-              />
+              <Switch id="modPub" checked={modPublished} onCheckedChange={setModPublished} />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)}>
@@ -293,9 +289,7 @@ export default function CourseDetailPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Module</DialogTitle>
-            <DialogDescription>
-              Delete &ldquo;{deleteTarget?.title}&rdquo;?
-            </DialogDescription>
+            <DialogDescription>Delete &ldquo;{deleteTarget?.title}&rdquo;?</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>

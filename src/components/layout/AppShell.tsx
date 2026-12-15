@@ -166,9 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    render={<Link href="/profile" className="cursor-pointer" />}
-                  >
+                  <DropdownMenuItem render={<Link href="/profile" className="cursor-pointer" />}>
                     <UserIcon className="mr-2 h-4 w-4" />
                     Profile
                   </DropdownMenuItem>
@@ -203,9 +201,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/notifications" aria-label="Notifications" />}>
-                <Bell className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href="/notifications" aria-label="Notifications" />}
+            >
+              <Bell className="h-4 w-4" />
+            </Button>
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>

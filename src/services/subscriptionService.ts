@@ -1,9 +1,9 @@
-import { 
-  collection, 
-  addDoc, 
-  query, 
-  where, 
-  orderBy, 
+import {
+  collection,
+  addDoc,
+  query,
+  where,
+  orderBy,
   getDocs,
   doc,
   updateDoc,
@@ -11,7 +11,7 @@ import {
   getDoc,
   Timestamp,
   serverTimestamp,
-  writeBatch
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { Subscription, SubscriptionPlan } from '../types/subscription';
@@ -41,10 +41,7 @@ const endOfDay = (d: Date): Date => {
  * Compute the effective end date given a regular endDate and optional examDate.
  * If examDate (end-of-day) is strictly before endDate, that wins; otherwise endDate.
  */
-export const computeEffectiveEndDate = (
-  endDate: Date,
-  examDate: Date | null | undefined
-): Date => {
+export const computeEffectiveEndDate = (endDate: Date, examDate: Date | null | undefined): Date => {
   if (!examDate) return endDate;
   const examEod = endOfDay(examDate);
   return examEod < endDate ? examEod : endDate;
@@ -235,10 +232,7 @@ export const getAllStudentSubscriptionsWithUsers = async (): Promise<
 // Get all subscriptions
 export const getAllSubscriptions = async (): Promise<Subscription[]> => {
   try {
-    const q = query(
-      collection(db, 'subscriptions'),
-      orderBy('endDate', 'asc')
-    );
+    const q = query(collection(db, 'subscriptions'), orderBy('endDate', 'asc'));
 
     const querySnapshot = await getDocs(q);
     const subscriptions: Subscription[] = [];
@@ -253,7 +247,7 @@ export const getAllSubscriptions = async (): Promise<Subscription[]> => {
         examDate: data.examDate?.toDate() || null,
         effectiveEndDate: data.effectiveEndDate?.toDate() || undefined,
         createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date()
+        updatedAt: data.updatedAt?.toDate() || new Date(),
       } as Subscription);
     });
 
@@ -286,7 +280,7 @@ export const getActiveSubscriptions = async (): Promise<Subscription[]> => {
         examDate: data.examDate?.toDate() || null,
         effectiveEndDate: data.effectiveEndDate?.toDate() || undefined,
         createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date()
+        updatedAt: data.updatedAt?.toDate() || new Date(),
       } as Subscription);
     });
 
@@ -303,7 +297,7 @@ export const getExpiringSubscriptions = async (daysThreshold = 7): Promise<Subsc
     const now = new Date();
     const thresholdDate = new Date();
     thresholdDate.setDate(now.getDate() + daysThreshold);
-    
+
     // Query against the denormalized effectiveEndDate so that exam-date-shortened
     // subscriptions are included. Documents that pre-date the backfill (no
     // effectiveEndDate field) will be skipped here; run the backfill script.
@@ -328,7 +322,7 @@ export const getExpiringSubscriptions = async (daysThreshold = 7): Promise<Subsc
         examDate: data.examDate?.toDate() || null,
         effectiveEndDate: data.effectiveEndDate?.toDate() || undefined,
         createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date()
+        updatedAt: data.updatedAt?.toDate() || new Date(),
       } as Subscription);
     });
 
@@ -361,7 +355,7 @@ export const getUserSubscriptions = async (userId: string): Promise<Subscription
         examDate: data.examDate?.toDate() || null,
         effectiveEndDate: data.effectiveEndDate?.toDate() || undefined,
         createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date()
+        updatedAt: data.updatedAt?.toDate() || new Date(),
       } as Subscription);
     });
 
@@ -385,7 +379,7 @@ export const createSubscription = async (
   try {
     const startDate = new Date();
     const endDate = new Date();
-    
+
     if (isDurationInDays) {
       endDate.setDate(endDate.getDate() + duration);
     } else {
@@ -404,11 +398,11 @@ export const createSubscription = async (
       status: 'active',
       notificationsSent: {
         studentPreExpiry: false,
-        adminPreExpiry: false
+        adminPreExpiry: false,
       },
       price: price || 0,
       createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
     };
 
     // Add exam date if provided
@@ -435,9 +429,12 @@ export const createSubscription = async (
         deletionCancelledBy: null,
       });
     } catch (pendingError) {
-      console.warn(`Failed to check/cancel pending deletion for ${userId} (non-fatal):`, pendingError);
+      console.warn(
+        `Failed to check/cancel pending deletion for ${userId} (non-fatal):`,
+        pendingError
+      );
     }
-    
+
     return {
       id: docRef.id,
       ...subscriptionData,
@@ -447,7 +444,7 @@ export const createSubscription = async (
       effectiveEndDate,
       createdAt: new Date(),
       updatedAt: new Date(),
-      status: 'active' as const
+      status: 'active' as const,
     } as Subscription;
   } catch (error) {
     console.error('Error creating subscription:', error);
@@ -463,11 +460,11 @@ export const createSubscription = async (
       status: 'error' as Subscription['status'],
       notificationsSent: {
         studentPreExpiry: false,
-        adminPreExpiry: false
+        adminPreExpiry: false,
       },
       price: price,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
   }
 };
@@ -488,10 +485,10 @@ export const getSubscriptionById = async (id: string): Promise<Subscription | nu
         examDate: data.examDate?.toDate() || null,
         effectiveEndDate: data.effectiveEndDate?.toDate() || undefined,
         createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date()
+        updatedAt: data.updatedAt?.toDate() || new Date(),
       } as Subscription;
     }
-    
+
     return null;
   } catch (error) {
     console.error('Error fetching subscription:', error);
@@ -501,8 +498,8 @@ export const getSubscriptionById = async (id: string): Promise<Subscription | nu
 
 // Renew a subscription
 export const renewSubscription = async (
-  id: string, 
-  duration: number, 
+  id: string,
+  duration: number,
   isInDays: boolean = false
 ): Promise<void> => {
   try {
@@ -510,16 +507,16 @@ export const renewSubscription = async (
     if (!subscription) {
       throw new Error('Subscription not found');
     }
-    
+
     // Calculate new end date based on the old one or current date if expired
     const now = new Date();
-    const baseDate = subscription.status === 'expired' || 
-                    (subscription.endDate as Date) < now 
-                    ? now 
-                    : subscription.endDate as Date;
-    
+    const baseDate =
+      subscription.status === 'expired' || (subscription.endDate as Date) < now
+        ? now
+        : (subscription.endDate as Date);
+
     const newEndDate = new Date(baseDate);
-    
+
     if (isInDays) {
       // Add days to the date
       newEndDate.setDate(newEndDate.getDate() + duration);
@@ -537,7 +534,7 @@ export const renewSubscription = async (
       cancelledAt: null, // Clear cancellation timestamp on renewal
       'notificationsSent.studentPreExpiry': false,
       'notificationsSent.adminPreExpiry': false,
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
     });
 
     // Cancel any pending data deletion for this user (they re-subscribed)
@@ -547,7 +544,9 @@ export const renewSubscription = async (
         const pendingSnap = await getDoc(pendingRef);
         if (pendingSnap.exists()) {
           await deleteDoc(pendingRef);
-          console.log(`Cancelled pending data deletion for re-subscribing user ${subscription.userId}`);
+          console.log(
+            `Cancelled pending data deletion for re-subscribing user ${subscription.userId}`
+          );
         }
         // Clear cancellation timestamp so future lapses can be tracked fresh
         const userRef = doc(db, 'users', subscription.userId);
@@ -577,9 +576,10 @@ export const updateSubscriptionExamDate = async (
     if (!subscription) {
       throw new Error('Subscription not found');
     }
-    const endDate = subscription.endDate instanceof Date
-      ? subscription.endDate
-      : (subscription.endDate as Timestamp).toDate();
+    const endDate =
+      subscription.endDate instanceof Date
+        ? subscription.endDate
+        : (subscription.endDate as Timestamp).toDate();
     const effectiveEndDate = computeEffectiveEndDate(endDate, examDate);
 
     const updateData: Record<string, unknown> = {
@@ -588,7 +588,7 @@ export const updateSubscriptionExamDate = async (
       // If shortening (or extending back to endDate), reset pre-expiry flags
       // so notifications can fire against the new effective date.
       'notificationsSent.studentPreExpiry': false,
-      'notificationsSent.adminPreExpiry': false
+      'notificationsSent.adminPreExpiry': false,
     };
 
     if (examDate) {
@@ -599,7 +599,9 @@ export const updateSubscriptionExamDate = async (
     }
 
     await updateDoc(doc(db, 'subscriptions', id), updateData);
-    console.log(`Subscription ${id} exam date updated to: ${examDate ? examDate.toISOString() : 'removed'} (effective end: ${effectiveEndDate.toISOString()})`);
+    console.log(
+      `Subscription ${id} exam date updated to: ${examDate ? examDate.toISOString() : 'removed'} (effective end: ${effectiveEndDate.toISOString()})`
+    );
   } catch (error) {
     console.error('Error updating subscription exam date:', error);
     throw error;
@@ -620,16 +622,21 @@ export const cancelSubscription = async (id: string): Promise<void> => {
       effectiveEndDate: Timestamp.fromDate(now),
       // Record exact cancellation time for the 30-day purge countdown
       cancelledAt: Timestamp.fromDate(now),
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
     });
 
     // Revoke course access (consistent with bulkCancelSubscriptions)
     if (subscription?.userId) {
       try {
         await updateUserAssignedCourses(subscription.userId, []);
-        console.log(`Revoked course access for user ${subscription.userId} due to cancelled subscription ${id}`);
+        console.log(
+          `Revoked course access for user ${subscription.userId} due to cancelled subscription ${id}`
+        );
       } catch (revokeError) {
-        console.warn(`Failed to revoke course access for user ${subscription.userId}:`, revokeError);
+        console.warn(
+          `Failed to revoke course access for user ${subscription.userId}:`,
+          revokeError
+        );
       }
     }
   } catch (error) {
@@ -666,9 +673,11 @@ export const bulkCancelSubscriptions = async (
         console.warn(`Failed to fetch subscription ${subscriptionId}:`, error);
       }
     });
-    
+
     await Promise.all(subFetchPromises);
-    console.log(`Fetched ${subscriptionDocs.size} subscription documents out of ${subscriptionIds.length}`);
+    console.log(
+      `Fetched ${subscriptionDocs.size} subscription documents out of ${subscriptionIds.length}`
+    );
 
     // Step 2: Prepare batch updates
     const batch = writeBatch(db);
@@ -681,13 +690,13 @@ export const bulkCancelSubscriptions = async (
           failCount++;
           failedSubscriptions.push({
             subscriptionId,
-            reason: 'Subscription not found'
+            reason: 'Subscription not found',
           });
           continue;
         }
 
         const subscriptionData = subscriptionDocs.get(subscriptionId);
-        
+
         // Check if already cancelled
         if (subscriptionData.status === 'cancelled') {
           successCount++; // Count as success since desired state is achieved
@@ -700,7 +709,7 @@ export const bulkCancelSubscriptions = async (
           failCount++;
           failedSubscriptions.push({
             subscriptionId,
-            reason: `Cannot cancel subscription with status: ${subscriptionData.status}`
+            reason: `Cannot cancel subscription with status: ${subscriptionData.status}`,
           });
           continue;
         }
@@ -710,19 +719,18 @@ export const bulkCancelSubscriptions = async (
         batch.update(subscriptionRef, {
           status: 'cancelled',
           cancelledAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
+          updatedAt: serverTimestamp(),
         });
 
         validCancellations.push({
           subscriptionId,
-          userId: subscriptionData.userId
+          userId: subscriptionData.userId,
         });
-
       } catch (error) {
         failCount++;
         failedSubscriptions.push({
           subscriptionId,
-          reason: error instanceof Error ? error.message : 'Unknown error'
+          reason: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
@@ -736,32 +744,39 @@ export const bulkCancelSubscriptions = async (
 
       // Step 4: Revoke course access for cancelled subscriptions (in parallel)
       console.log('Revoking course access for cancelled subscriptions...');
-      const courseRevocationPromises = validCancellations.map(async ({ subscriptionId, userId }) => {
-        try {
-          // Remove all course assignments when subscription is cancelled
-          await updateUserAssignedCourses(userId, []);
-          console.log(`Revoked course access for user ${userId} due to cancelled subscription ${subscriptionId}`);
-        } catch (error) {
-          console.warn(`Failed to revoke course access for user ${userId}:`, error);
+      const courseRevocationPromises = validCancellations.map(
+        async ({ subscriptionId, userId }) => {
+          try {
+            // Remove all course assignments when subscription is cancelled
+            await updateUserAssignedCourses(userId, []);
+            console.log(
+              `Revoked course access for user ${userId} due to cancelled subscription ${subscriptionId}`
+            );
+          } catch (error) {
+            console.warn(`Failed to revoke course access for user ${userId}:`, error);
+          }
         }
-      });
-      
+      );
+
       // Don't wait for course revocations - they can complete in background
-      Promise.all(courseRevocationPromises).then(() => {
-        console.log('Course access revocations completed');
-      }).catch((error) => {
-        console.warn('Some course access revocations failed:', error);
-      });
+      Promise.all(courseRevocationPromises)
+        .then(() => {
+          console.log('Course access revocations completed');
+        })
+        .catch((error) => {
+          console.warn('Some course access revocations failed:', error);
+        });
     }
 
-    console.log(`Optimized bulk cancellation completed: ${successCount} successful, ${failCount} failed`);
-    
+    console.log(
+      `Optimized bulk cancellation completed: ${successCount} successful, ${failCount} failed`
+    );
+
     return {
       successCount,
       failCount,
-      failedSubscriptions
+      failedSubscriptions,
     };
-    
   } catch (error) {
     console.error('Error in optimized bulk subscription cancellation:', error);
     throw error;
@@ -772,10 +787,7 @@ export const bulkCancelSubscriptions = async (
 export const getSubscriptionPlans = async (): Promise<SubscriptionPlan[]> => {
   try {
     // Remove the filter for active plans to get all plans
-    const q = query(
-      collection(db, 'subscriptionPlans'),
-      orderBy('price', 'asc')
-    );
+    const q = query(collection(db, 'subscriptionPlans'), orderBy('price', 'asc'));
 
     const querySnapshot = await getDocs(q);
     const plans: SubscriptionPlan[] = [];
@@ -790,7 +802,7 @@ export const getSubscriptionPlans = async (): Promise<SubscriptionPlan[]> => {
         durationMonths: data.durationMonths !== undefined ? data.durationMonths : 1,
         price: data.price || 0,
         isActive: data.isActive !== undefined ? data.isActive : true,
-        features: Array.isArray(data.features) ? data.features : []
+        features: Array.isArray(data.features) ? data.features : [],
       } as SubscriptionPlan);
     });
 
@@ -816,9 +828,9 @@ export const createSubscriptionPlan = async (
       description,
       price,
       isActive: true,
-      features
+      features,
     };
-    
+
     if (isDurationInDays) {
       planData.durationInDays = duration;
       planData.durationMonths = null;
@@ -828,10 +840,10 @@ export const createSubscriptionPlan = async (
     }
 
     const docRef = await addDoc(collection(db, 'subscriptionPlans'), planData);
-    
+
     return {
       id: docRef.id,
-      ...planData
+      ...planData,
     } as SubscriptionPlan;
   } catch (error) {
     console.error('Error creating subscription plan:', error);
@@ -852,15 +864,15 @@ export const updateSubscriptionPlan = async (
 ): Promise<void> => {
   try {
     const planRef = doc(db, 'subscriptionPlans', id);
-    
+
     const updateData: Record<string, unknown> = {
       name,
       description,
       price,
       isActive,
-      features
+      features,
     };
-    
+
     if (isDurationInDays) {
       updateData.durationInDays = duration;
       updateData.durationMonths = null;
@@ -868,7 +880,7 @@ export const updateSubscriptionPlan = async (
       updateData.durationMonths = duration;
       updateData.durationInDays = null;
     }
-    
+
     await updateDoc(planRef, updateData);
   } catch (error) {
     console.error('Error updating subscription plan:', error);
@@ -888,33 +900,31 @@ export const deleteSubscriptionPlan = async (id: string): Promise<void> => {
 };
 
 // Extend a subscription by days
-export const extendSubscription = async (
-  id: string, 
-  days: number
-): Promise<void> => {
+export const extendSubscription = async (id: string, days: number): Promise<void> => {
   try {
     const subscription = await getSubscriptionById(id);
     if (!subscription) {
       throw new Error('Subscription not found');
     }
-    
+
     // Get the current end date
-    const currentEndDate = subscription.endDate instanceof Date 
-      ? new Date(subscription.endDate) 
-      : subscription.endDate.toDate();
-    
+    const currentEndDate =
+      subscription.endDate instanceof Date
+        ? new Date(subscription.endDate)
+        : subscription.endDate.toDate();
+
     // Calculate new end date by adding days
     const newEndDate = new Date(currentEndDate);
     newEndDate.setDate(newEndDate.getDate() + days);
-    
+
     // If subscription was expired, set it back to active
     const status = subscription.status === 'expired' ? 'active' : subscription.status;
 
     // Recompute effective end against any existing exam date
     const examDate = subscription.examDate
-      ? (subscription.examDate instanceof Date
-          ? subscription.examDate
-          : (subscription.examDate as Timestamp)?.toDate?.() ?? null)
+      ? subscription.examDate instanceof Date
+        ? subscription.examDate
+        : ((subscription.examDate as Timestamp)?.toDate?.() ?? null)
       : null;
     const effectiveEndDate = computeEffectiveEndDate(newEndDate, examDate);
 
@@ -923,12 +933,14 @@ export const extendSubscription = async (
       endDate: Timestamp.fromDate(newEndDate),
       effectiveEndDate: Timestamp.fromDate(effectiveEndDate),
       status: status,
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
     });
-    
-    console.log(`Subscription ${id} extended by ${days} days. New end date: ${newEndDate.toISOString()}`);
+
+    console.log(
+      `Subscription ${id} extended by ${days} days. New end date: ${newEndDate.toISOString()}`
+    );
   } catch (error) {
     console.error('Error extending subscription:', error);
     throw error;
   }
-}; 
+};

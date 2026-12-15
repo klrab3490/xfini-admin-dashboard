@@ -3,10 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ShieldAlert, RefreshCw, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  getAllViolations,
-  resetUserViolations,
-} from '@/services/violationService';
+import { getAllViolations, resetUserViolations } from '@/services/violationService';
 import type { ViolationSummary } from '@/types/violations';
 import { useAuth } from '@/context/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -118,8 +115,8 @@ export default function PiracyTrackingPage() {
                               v.status === 'BLOCKED'
                                 ? 'destructive'
                                 : v.status === 'WARNING'
-                                ? 'secondary'
-                                : 'outline'
+                                  ? 'secondary'
+                                  : 'outline'
                             }
                           >
                             {v.status}

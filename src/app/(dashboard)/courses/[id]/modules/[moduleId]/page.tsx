@@ -168,16 +168,19 @@ export default function ModuleDetailPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" nativeButton={false} render={<Link href={`/courses/${courseId}`} />}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              render={<Link href={`/courses/${courseId}`} />}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
             <div>
               {loading ? (
                 <Skeleton className="h-7 w-48" />
               ) : (
-                <h1 className="text-2xl font-bold tracking-tight">
-                  {mod?.title || 'Module'}
-                </h1>
+                <h1 className="text-2xl font-bold tracking-tight">{mod?.title || 'Module'}</h1>
               )}
               <p className="text-sm text-muted-foreground">{mod?.description}</p>
             </div>
@@ -210,12 +213,7 @@ export default function ModuleDetailPage() {
 
           {CONTENT_TYPES.map(({ key, label }) => {
             const items = mod?.content?.[key] || [];
-            const singularType = key.slice(0, -1) as
-              | 'video'
-              | 'note'
-              | 'pdf'
-              | 'image'
-              | 'audio';
+            const singularType = key.slice(0, -1) as 'video' | 'note' | 'pdf' | 'image' | 'audio';
             return (
               <TabsContent key={key} value={key} className="mt-4">
                 <Card>
@@ -246,14 +244,21 @@ export default function ModuleDetailPage() {
                             </div>
                             <div className="flex items-center gap-1">
                               {item.url && (
-                                <Button variant="ghost" size="icon" nativeButton={false} render={<a
-                                    href={item.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="Open resource"
-                                   />}>
-                                    <ExternalLink className="h-4 w-4" />
-                                  </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  nativeButton={false}
+                                  render={
+                                    <a
+                                      href={item.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label="Open resource"
+                                    />
+                                  }
+                                >
+                                  <ExternalLink className="h-4 w-4" />
+                                </Button>
                               )}
                               {key !== 'links' && item.url && (
                                 <Button
@@ -326,9 +331,7 @@ export default function ModuleDetailPage() {
               <Label>Type</Label>
               <Select
                 value={uploadType}
-                onValueChange={(v) =>
-                  setUploadType(v as 'video' | 'pdf' | 'image' | 'audio')
-                }
+                onValueChange={(v) => setUploadType(v as 'video' | 'pdf' | 'image' | 'audio')}
               >
                 <SelectTrigger>
                   <SelectValue />
