@@ -26,6 +26,10 @@ export interface UserDetails extends User {
   updatedAt: Date;
   phoneNumber?: string;
   bio?: string;
+  photoUrl?: string;
+  createdBy?: string;
+  createdByName?: string;
+  createdByEmail?: string;
 }
 
 // Progress interface to track student module completion
@@ -139,6 +143,23 @@ const userConverter = {
 
     if (data.bio) {
       result.bio = data.bio;
+    }
+
+    const photoUrl = data.photoUrl || data.photoURL;
+    if (typeof photoUrl === 'string' && photoUrl.trim()) {
+      result.photoUrl = photoUrl;
+    }
+
+    if (typeof data.createdBy === 'string' && data.createdBy.trim()) {
+      result.createdBy = data.createdBy;
+    }
+
+    if (typeof data.createdByName === 'string' && data.createdByName.trim()) {
+      result.createdByName = data.createdByName;
+    }
+
+    if (typeof data.createdByEmail === 'string' && data.createdByEmail.trim()) {
+      result.createdByEmail = data.createdByEmail;
     }
 
     return result;

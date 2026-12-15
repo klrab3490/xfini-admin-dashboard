@@ -3,10 +3,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, RefreshCw, Eye, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, RefreshCw, Eye, Pencil, Trash2, RotateCcw, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getUsers, type UserDetails } from '@/services/userService';
 import { deleteUser } from '@/services/authService';
+import { resetUserDevice, toggleDeviceRestriction } from '@/services/deviceRestrictionService';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,6 +46,7 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'student'>('all');
   const [deleteTarget, setDeleteTarget] = useState<UserDetails | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [updatingDeviceUserId, setUpdatingDeviceUserId] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -76,6 +78,56 @@ export default function UsersPage() {
       toast.error('Failed to delete user');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleToggleDeviceRestriction = async (userId: string, enabled: boolean) => {
+    try {
+      setUpdatingDeviceUserId(userId);
+      await toggleDeviceRestriction(userId, enabled);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.uid === userId
+            ? {
+                ...u,
+                deviceRestriction: enabled
+                  ? { ...(u.deviceRestriction || {}), enabled: true }
+                  : { enabled: false },
+              }
+            : u
+        )
+      );
+      toast.success(`Device restriction ${enabled ? 'enabled' : 'disabled'}`);
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to update device restriction');
+    } finally {
+      setUpdatingDeviceUserId(null);
+    }
+  };
+
+  const handleResetDevice = async (userId: string) => {
+    try {
+      setUpdatingDeviceUserId(userId);
+      await resetUserDevice(userId);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.uid === userId
+            ? {
+                ...u,
+                deviceRestriction: {
+                  enabled: u.deviceRestriction?.enabled ?? false,
+                },
+              }
+            : u
+        )
+      );
+      toast.success('Registered device reset');
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to reset registered device');
+    } finally {
+      setUpdatingDeviceUserId(null);
     }
   };
 
@@ -153,19 +205,24 @@ export default function UsersPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Courses</TableHead>
+                    <TableHead>Device Restriction</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filtered.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                      <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                         No users match your filters.
                       </TableCell>
                     </TableRow>
                   ) : (
                     filtered.map((user) => (
-                      <TableRow key={user.uid}>
+                      <TableRow
+                        key={user.uid}
+                        onClick={() => router.push(`/users/${user.uid}`)}
+                        className="cursor-pointer"
+                      >
                         <TableCell className="font-medium">
                           {user.displayName || 'Unnamed'}
                         </TableCell>
@@ -176,8 +233,50 @@ export default function UsersPage() {
                           </Badge>
                         </TableCell>
                         <TableCell>{user.assignedCourseIds?.length || 0}</TableCell>
+                        <TableCell>
+                          <div
+                            className="flex items-center gap-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Button
+                              size="xs"
+                              onClick={() =>
+                                handleToggleDeviceRestriction(
+                                  user.uid,
+                                  !user.deviceRestriction?.enabled
+                                )
+                              }
+                              disabled={updatingDeviceUserId === user.uid}
+                              className={
+                                user.deviceRestriction?.enabled
+                                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                  : 'bg-red-600 text-white hover:bg-red-700'
+                              }
+                            >
+                              {updatingDeviceUserId === user.uid && (
+                                <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                              )}
+                              {user.deviceRestriction?.enabled ? 'Active' : 'Disabled'}
+                            </Button>
+                            {user.deviceRestriction?.enabled &&
+                              user.deviceRestriction?.registeredDeviceId && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  onClick={() => handleResetDevice(user.uid)}
+                                  disabled={updatingDeviceUserId === user.uid}
+                                  title="Reset registered device"
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
+                          <div
+                            className="flex justify-end gap-1"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <Button
                               variant="ghost"
                               size="icon"
