@@ -92,7 +92,7 @@ export default function LoginPage() {
             setError('Failed to sign in. Please check your credentials.');
         }
       } else if (err instanceof Error) {
-        setError(err.message);
+        setError(err.message.replace(/^ADMIN_ONLY:\s*/, ''));
       } else {
         setError('An unexpected error occurred during sign in.');
       }

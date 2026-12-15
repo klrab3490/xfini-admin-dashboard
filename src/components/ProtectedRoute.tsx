@@ -17,7 +17,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({
   children,
-  requiredRole,
+  requiredRole = 'admin',
   checkCourseAccess = false,
 }: ProtectedRouteProps) {
   const { currentUser, loading, isAdmin, customClaims } = useAuth();

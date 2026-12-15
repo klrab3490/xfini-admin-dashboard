@@ -73,7 +73,10 @@ const EXPECTED_AUTH_ERROR_CODES = new Set([
 ]);
 
 function isExpectedAuthError(error: unknown): boolean {
-  if (error instanceof Error && error.message.startsWith('DEVICE_RESTRICTED:')) {
+  if (
+    error instanceof Error &&
+    (error.message.startsWith('DEVICE_RESTRICTED:') || error.message.startsWith('ADMIN_ONLY:'))
+  ) {
     return true;
   }
   if (error && typeof error === 'object' && 'code' in error) {
@@ -88,27 +91,30 @@ export const signInWithEmail = async (email: string, password: string): Promise<
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = await mapFirebaseUser(userCredential.user);
 
-    if (user) {
-      // Check device restrictions
-      const deviceValidation = await validateUserDevice(user.uid);
-
-      if (deviceValidation.restrictionEnabled && !deviceValidation.isValid) {
-        if (deviceValidation.requiresRegistration) {
-          // Register current device
-          const deviceId = await registerUserDevice(user.uid);
-          console.log('Device registered for user:', user.uid, 'Device ID:', deviceId);
-        } else {
-          // Device restriction enabled but current device not registered
-          await signOut(auth);
-          throw new Error(
-            'DEVICE_RESTRICTED: This account is restricted to a specific device. Please contact your administrator.'
-          );
-        }
-      }
-
-      // Update last login info with device information
-      await updateLastLogin(user.uid);
+    if (!user || user.role !== 'admin') {
+      await signOut(auth);
+      throw new Error('ADMIN_ONLY: Access denied. Only admin users can access this application.');
     }
+
+    // Check device restrictions
+    const deviceValidation = await validateUserDevice(user.uid);
+
+    if (deviceValidation.restrictionEnabled && !deviceValidation.isValid) {
+      if (deviceValidation.requiresRegistration) {
+        // Register current device
+        const deviceId = await registerUserDevice(user.uid);
+        console.log('Device registered for user:', user.uid, 'Device ID:', deviceId);
+      } else {
+        // Device restriction enabled but current device not registered
+        await signOut(auth);
+        throw new Error(
+          'DEVICE_RESTRICTED: This account is restricted to a specific device. Please contact your administrator.'
+        );
+      }
+    }
+
+    // Update last login info with device information
+    await updateLastLogin(user.uid);
 
     return user;
   } catch (error) {
@@ -135,15 +141,9 @@ export const signInWithDeviceValidation = async (
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = await mapFirebaseUser(userCredential.user);
 
-    if (!user) {
-      return {
-        user: null,
-        deviceStatus: {
-          restrictionEnabled: false,
-          deviceRegistered: false,
-          requiresRegistration: false,
-        },
-      };
+    if (!user || user.role !== 'admin') {
+      await signOut(auth);
+      throw new Error('ADMIN_ONLY: Access denied. Only admin users can access this application.');
     }
 
     const deviceValidation = await validateUserDevice(user.uid);
